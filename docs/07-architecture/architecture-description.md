@@ -124,7 +124,7 @@ The API application and the worker share the Go code in `backend/internal/`; the
 
 ![Component diagram](../../diagrams/exports/component.png)
 
-Each module lives in its own folder in `backend/internal/` and owns its tables. Other modules use it only through its public Go interface (NFR-MNT-01).
+Each module lives in its own folder in `backend/internal/` and owns its tables. Other modules use it only through its public Go interface (NFR-MNT-01). Inside its folder, every module is split into Clean Architecture layers (section 6.1, [ADR-0008](adr/0008-clean-architecture-inside-modules.md)).
 
 | Module | Responsibility | Functional requirements | Main data (tables) |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Each module lives in its own folder in `backend/internal/` and owns its tables. 
 | enrollment | Enrolments and access to courses | FR-LRN-01, FR-LRN-02, FR-LRN-12 | enrolments |
 | learning | Opening lessons, lesson completion, course progress and completion | FR-LRN-03, FR-LRN-04, FR-LRN-05, FR-LRN-07, FR-LRN-08, FR-AUT-09 (student progress) | lesson completions, course completions |
 | payment | Simulated payments, purchases, commission, author income | FR-PAY-01, FR-PAY-02, FR-PAY-03, FR-PAY-04, FR-AUT-10, FR-ADM-05 (commission) | purchases, commission rates |
-| gamification | XP, levels, streaks, achievements, leaderboards; submodules `xp`, `level`, `streak`, `achievement`, `leaderboard` | FR-GAM-01 – FR-GAM-13, FR-ADM-05 (leaderboard time zone), FR-ADM-06, FR-ADM-07 | XP awards, student statistics (including the flag that hides gamification for a student, FR-ADM-07), level thresholds, achievements, student achievements, gamification settings |
+| gamification | XP, levels, streaks, achievements, leaderboards; packages `xp`, `level`, `streak`, `achievement`, `leaderboard` in its domain layer | FR-GAM-01 – FR-GAM-13, FR-ADM-05 (leaderboard time zone), FR-ADM-06, FR-ADM-07 | XP awards, student statistics (including the flag that hides gamification for a student, FR-ADM-07), level thresholds, achievements, student achievements, gamification settings |
 | certificate | Certificate records, unique numbers, PDF generation job | FR-LRN-09 | certificates |
 | review | Ratings and reviews, average rating | FR-LRN-11 | reviews |
 | qna | Questions under lessons and answers | FR-LRN-10, FR-AUT-11 | questions, answers |
@@ -157,6 +157,34 @@ Technical components in `backend/internal/platform/`:
 The interface requirements FR-UI-01 (English and Russian) and FR-UI-02 (mobile layout) are implemented in the web application: translation files and a responsive layout. The backend only stores the user's interface language.
 
 The author dashboard (FR-AUT-08 – FR-AUT-10) combines data from several modules. The `course` module builds it by calling the public interfaces of `enrollment`, `learning`, `quiz` and `payment`.
+
+### 6.1 Structure of a module (Clean Architecture)
+
+Every module has the same structure ([ADR-0008](adr/0008-clean-architecture-inside-modules.md)):
+
+```
+backend/internal/<module>/
+├── <module>.go        public API: interfaces and types for other modules, constructor
+└── internal/
+    ├── domain/        entities, value objects and business rules
+    ├── usecase/       use cases and the ports they need
+    └── adapter/
+        ├── http/      REST handlers
+        ├── postgres/  repositories
+        └── <module>/  client of another module's public API, when needed
+```
+
+| Layer | Contains | May import |
+|---|---|---|
+| `domain` | Entities, value objects and business rules, for example the level formula (FR-GAM-03) or the streak rule (FR-GAM-04) | Go standard library only |
+| `usecase` | One use case per user action, for example "complete a lesson"; ports for repositories, other modules and transactions | `domain` |
+| `adapter` | Implementations of the ports: REST handlers, PostgreSQL repositories, clients of other modules | `usecase`, `domain`, `platform`, root packages of other modules |
+| Root package `<module>.go` | The module's public API and the constructor that connects its layers | The module's own layers |
+
+- The layers are in the module's own `internal/` folder, so the Go compiler does not let other modules import them; other modules use only the root package (NFR-MNT-01).
+- A use case that needs another module declares a port; an adapter implements it through the other module's public API. In scenario 8.1, the `learning` use case calls `gamification`, `certificate` and `notification` through such ports.
+- Transactions are started in the use case through a transaction port implemented in `platform/database`. The transaction is passed in the request context, so the repositories of several modules write in one transaction (ADR-0003).
+- `cmd/api` and `cmd/worker` are the composition root: they create the modules and connect their ports.
 
 ## 7. Data
 
@@ -253,6 +281,7 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
 | [0005](adr/0005-object-storage-for-files.md) | Store files in S3-compatible object storage (MinIO) | Accepted |
 | [0006](adr/0006-background-jobs-in-postgresql.md) | Run background jobs from a PostgreSQL job table in a worker | Accepted |
 | [0007](adr/0007-notification-polling.md) | Update the notification counter by polling | Accepted |
+| [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Proposed |
 
 ## 11. Consistency with other documents
 
