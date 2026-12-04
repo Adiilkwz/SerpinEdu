@@ -65,10 +65,16 @@ Rel(worker, files, "Saves PDF certificates", "S3 API")
 Rel(worker, smtp, "Sends emails", "SMTP")
 
 note right of http
-  Routes every request to the handlers
-  of the owning module (arrows omitted).
-  Modules call each other only through
-  their public Go interfaces (NFR-MNT-01).
+  Routes every request to
+  the handlers of the owning
+  module (arrows omitted).
+  Modules call each other
+  only through their public
+  Go interfaces (NFR-MNT-01).
+  Inside every module:
+  domain, usecase and
+  adapter layers (Clean
+  Architecture, ADR-0008).
 end note
 
 SHOW_LEGEND()

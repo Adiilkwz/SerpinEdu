@@ -101,7 +101,7 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 .
 ├── backend/                 Go backend
 │   ├── cmd/                 programs: api, worker
-│   ├── internal/            modules (auth, catalog, course, gamification, …) and platform code
+│   ├── internal/            modules (auth, catalog, course, gamification, …), each with domain, usecase and adapter layers (ADR-0008), and platform code
 │   ├── migrations/          database migrations
 │   ├── api/openapi.yaml     REST API specification
 │   └── tests/integration/   integration tests
