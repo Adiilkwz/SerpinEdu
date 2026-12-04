@@ -131,6 +131,7 @@ Examples of the REST API behind these screens are in [`api-examples.md`](api-exa
 |---|---|
 | FR-AUT-01, FR-ADM-02 (author applications) | Secondary flow; only the admin menu item is shown |
 | FR-ADM-04 (categories), FR-ADM-06 (achievements) | Admin CRUD screens; only the menu items are shown |
+| FR-ADM-07 (hiding gamification for the control group) | Added after the prototype; an administrator setting needed only for the user study |
 | FR-AUT-09 (students' progress and test question statistics for the author) | Will be added to the author dashboard |
 | FR-NOT-01, FR-NOT-02 (notifications) | Notification centre and emails are not drawn |
 | FR-ACC-06 (editing the profile later) | Only the preset at sign-up is shown |

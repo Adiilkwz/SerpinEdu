@@ -80,6 +80,7 @@ Acceptance criteria for every functional requirement in [functional-requirements
 | FR-ADM-04 (Must) | 1. The administrator can create, rename and delete categories.<br>2. A category that contains courses cannot be deleted. | IT |
 | FR-ADM-05 (Should) | 1. The administrator can set the commission percentage (0–100%) and the leaderboard time zone.<br>2. New values apply to purchases and leaderboard weeks that start after the change. | IT |
 | FR-ADM-06 (Should) | 1. The administrator can create an achievement by choosing an event type and condition parameters, without changing code.<br>2. A deactivated achievement is no longer awarded; already earned achievements remain in profiles. | IT, E2E |
+| FR-ADM-07 (Should) | 1. The administrator can switch the setting on and off for a selected student; a student cannot see or change it.<br>2. For a student with the setting on, no page shows XP, level, streak or achievements, and the leaderboard pages are not available.<br>3. Such a student does not appear on the leaderboards and gets no notifications about a new level or an achievement.<br>4. Lesson completions, test attempts, course completions and XP awards are still recorded; after the setting is switched off, the student sees the accumulated XP, level, streak and achievements. | IT, E2E |
 
 ## Notifications (NOT)
 

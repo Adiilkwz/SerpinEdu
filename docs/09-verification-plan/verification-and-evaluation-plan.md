@@ -51,12 +51,12 @@ CI runs in GitHub Actions. A pull request can be merged only if unit and integra
 
 ### 3.2 Functional requirements
 
-Every one of the 64 functional requirements has acceptance criteria and verification methods in [acceptance-criteria.md](../06-requirements/acceptance-criteria.md):
+Every one of the 65 functional requirements has acceptance criteria and verification methods in [acceptance-criteria.md](../06-requirements/acceptance-criteria.md):
 
 | Verification method | Number of requirements using it |
 |---|---|
-| IT | 50 |
-| E2E | 32 |
+| IT | 51 |
+| E2E | 33 |
 | UT | 15 |
 | MT | 3 |
 
@@ -96,7 +96,7 @@ These scenarios run in order on one clean system and together demonstrate the fu
 | E2E-5 | The student completes all lessons and tests; XP, level, streak and achievements change as specified; the certificate is issued and downloaded | UC09, UC10, UC11, UC12 |
 | E2E-6 | The student sees the profile and the weekly leaderboard with their own position; the interface is switched to Russian | UC17, UC18 |
 | E2E-7 | The student asks a question; the author sees students, question statistics and income, and answers the question; the student gets a notification | UC13, UC24, UC25, UC19 |
-| E2E-8 | The student reports a review; the administrator hides it; the administrator changes the commission and the leaderboard time zone | UC15, UC28, UC30 |
+| E2E-8 | The student reports a review; the administrator hides it; the administrator changes the commission and the leaderboard time zone; the administrator hides gamification for a student, who then sees no XP, level, streak or leaderboard | UC15, UC28, UC30, UC32 |
 
 ### 3.4 Manual test checklist
 
@@ -187,7 +187,7 @@ A between-groups comparison: participants are randomly assigned to two groups an
 
 The baseline is **SerpinEdu with gamification hidden**. This isolates the effect of gamification: everything else — content, interface, tests and certificate — is identical. Existing platforms were not chosen as the baseline because they differ from SerpinEdu in many features at once (see the [existing systems comparison](../04-existing-systems-comparison/existing-systems-comparison.md)), so a difference in results could not be attributed to gamification.
 
-Implementation: before the study, the team marks the accounts of the control group with a setting that hides gamification. The backend still records lessons, test attempts and course completions for both groups, so the same metrics can be calculated for everyone. This setting is needed only for the evaluation and is not available to students; it will be added to the requirements as a separate requirement for administrators.
+Implementation: before the study, the team marks the accounts of the control group with a setting that hides gamification (FR-ADM-07, use case UC32). The backend still records lessons, test attempts, course completions and XP awards for both groups, so the same metrics can be calculated for everyone; for the control group the gamification values are only hidden. This setting is needed only for the evaluation and is not available to students.
 
 Two further reference points are used:
 
@@ -286,7 +286,6 @@ The dates of milestones M2–M4 are not fixed yet (see [milestones](../10-projec
 
 ## 6. Open points
 
-- The administrator setting that hides gamification for the control group (section 4.3) is to be added to the functional requirements.
 - The topic of the study course (section 4.5).
 - The deployment environment for the study (architecture description, section 13).
 

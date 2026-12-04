@@ -104,6 +104,7 @@ An author is a student with additional rights, and a student can do everything a
 | UC29 | Manage categories | Administrator | FR-ADM-04 |
 | UC30 | Configure platform settings | Administrator | FR-ADM-05 |
 | UC31 | Manage achievements | Administrator | FR-ADM-06 |
+| UC32 | Hide gamification for selected students | Administrator | FR-ADM-07 |
 
 Emails (FR-NOT-02) are sent in UC04, UC05, UC08 and UC26. Three requirements apply to all use cases and are not separate use cases: FR-ACC-05 (roles), FR-UI-01 (English and Russian interface) and FR-UI-02 (mobile layout).
 
@@ -135,7 +136,7 @@ Each module lives in its own folder in `backend/internal/` and owns its tables. 
 | enrollment | Enrolments and access to courses | FR-LRN-01, FR-LRN-02, FR-LRN-12 | enrolments |
 | learning | Opening lessons, lesson completion, course progress and completion | FR-LRN-03, FR-LRN-04, FR-LRN-05, FR-LRN-07, FR-LRN-08, FR-AUT-09 (student progress) | lesson completions, course completions |
 | payment | Simulated payments, purchases, commission, author income | FR-PAY-01, FR-PAY-02, FR-PAY-03, FR-PAY-04, FR-AUT-10, FR-ADM-05 (commission) | purchases, commission rates |
-| gamification | XP, levels, streaks, achievements, leaderboards; submodules `xp`, `level`, `streak`, `achievement`, `leaderboard` | FR-GAM-01 – FR-GAM-13, FR-ADM-05 (leaderboard time zone), FR-ADM-06 | XP awards, student statistics, level thresholds, achievements, student achievements, gamification settings |
+| gamification | XP, levels, streaks, achievements, leaderboards; submodules `xp`, `level`, `streak`, `achievement`, `leaderboard` | FR-GAM-01 – FR-GAM-13, FR-ADM-05 (leaderboard time zone), FR-ADM-06, FR-ADM-07 | XP awards, student statistics (including the flag that hides gamification for a student, FR-ADM-07), level thresholds, achievements, student achievements, gamification settings |
 | certificate | Certificate records, unique numbers, PDF generation job | FR-LRN-09 | certificates |
 | review | Ratings and reviews, average rating | FR-LRN-11 | reviews |
 | qna | Questions under lessons and answers | FR-LRN-10, FR-AUT-11 | questions, answers |

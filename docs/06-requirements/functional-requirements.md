@@ -19,6 +19,7 @@
 | L-Sn | Literature review — source Sn in the [sources analysis table](../03-literature-review/sources-analysis-table.md) |
 | C-xn | Existing systems comparison — reference xn in the [comparison](../04-existing-systems-comparison/existing-systems-comparison.md) |
 | I-Rnn | User interview with respondent Rnn — see the [evidence summary](../02-relevance-evidence/evidence-summary.md) |
+| V | User study design — [verification and evaluation plan](../09-verification-plan/verification-and-evaluation-plan.md), section 4.3 |
 
 Acceptance criteria for every requirement are given in [acceptance-criteria.md](acceptance-criteria.md). Non-functional requirements are in [non-functional-requirements.md](non-functional-requirements.md).
 
@@ -100,6 +101,7 @@ Acceptance criteria for every requirement are given in [acceptance-criteria.md](
 | FR-ADM-04 | An administrator can create, edit and delete course categories | Must | P |
 | FR-ADM-05 | An administrator can change platform settings: platform commission percentage and the time zone used for the weekly leaderboard | Should | P |
 | FR-ADM-06 | An administrator can create, edit and deactivate achievements through the administration interface | Should | P |
+| FR-ADM-07 | An administrator can hide gamification for selected students (the control group of the user study): these students do not see XP, levels, streaks, achievements or leaderboards and get no gamification notifications, while their XP and progress are still recorded | Should | V |
 
 ## 8. Notifications (NOT)
 
@@ -145,6 +147,6 @@ Email confirmation itself is required by FR-ACC-02 (Must).
 | Priority | Number of requirements |
 |---|---|
 | Must | 44 |
-| Should | 18 |
+| Should | 19 |
 | Could | 2 |
-| **Total** | **64** |
+| **Total** | **65** |

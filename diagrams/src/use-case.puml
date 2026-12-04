@@ -69,6 +69,7 @@ rectangle SerpinEdu {
     usecase "UC29 Manage categories" as UC29
     usecase "UC30 Configure platform\nsettings" as UC30
     usecase "UC31 Manage achievements" as UC31
+    usecase "UC32 Hide gamification\nfor selected students" as UC32
   }
 }
 
@@ -104,6 +105,7 @@ Administrator --> UC28
 Administrator --> UC29
 Administrator --> UC30
 Administrator --> UC31
+Administrator --> UC32
 
 UC08 .> UC07 : <<extend>>\n(paid course)
 UC09 .> UC11 : <<include>>
