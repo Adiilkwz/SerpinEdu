@@ -2,7 +2,7 @@
 
 **Project:** SerpinEdu — Development of a Management System of Educational Electronic Courses
 **Task:** DIP-3
-**Status:** Version 1 (pre-defense 1)
+**Status:** Version 1 (pre-defense 1, approbation period)
 
 ## 1. Purpose
 

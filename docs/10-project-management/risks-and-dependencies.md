@@ -9,7 +9,7 @@
 | ID | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|---|
 | R1 | **Limited team capacity.** Two people for a broad scope (marketplace, learning, administration, gamification) | High | High | Prioritise requirements (must / should / could); implement must-have features first; optional items (e.g. mobile layout) are dropped first; review scope at each pre-defense | Both |
-| R2 | **Fixed academic deadlines; dates of later pre-defenses not yet known** | Medium | High | Work in small tasks; keep `main` in a presentable state at all times; tag each submission | Both |
+| R2 | **Fixed academic deadlines; the exact date of pre-defense 2 (readiness assessment) is not announced yet** | Medium | High | Work in small tasks; keep `main` in a presentable state at all times; tag each submission | Both |
 | R3 | **Difficulty finding interview participants** — *closed: 5 interviews conducted (DIP-3)* | Medium | Medium | Invite students and online course users from the team's network; allow remote calls; minimum of 3 interviews | Both |
 | R4 | **Late or unavailable supervisor feedback before a deadline** | Medium | Medium | Send drafts early (at least two days before a pre-defense); record feedback and decisions in `docs/11-supervisor-feedback/` | Both |
 | R5 | **Requirement changes after supervisor or committee feedback** | Medium | Medium | Keep requirements under version control; every change goes through a YouTrack task and a pull request | Both |
@@ -25,7 +25,7 @@
 | R10 | **Unfamiliar parts of the selected stack** (e.g. Next.js server rendering, PostgreSQL window functions) | Medium | Medium | Build small technical prototypes early; review each other's code | Both |
 | R11 | **Video delivery approach not yet decided** (storage, size limits, playback) — *closed: decided in ADR-0004 (YouTube or Vimeo links) and ADR-0005 (object storage for other files)* | Medium | Medium | Decide during architecture design (DIP-9); choose the simplest option that meets the requirements | Adil Ramazan |
 | R15 | **Lesson videos can be watched outside the platform.** A YouTube or Vimeo link of a paid course can be shared, and an author can remove or hide a video | Medium | Medium | The API returns the link only to users with access (ADR-0004); moderators check the links during review; students can report broken lessons (FR-LRN-13); accepted limitation of version 1 | Yerassyl Kuanyshov |
-| R16 | **Deployment environment for the user study not yet chosen** (server, domain, SMTP provider) | Medium | Medium | Choose it before pre-defense 2; the system runs with Docker Compose on any virtual machine (NFR-POR-02) | Both |
+| R16 | **Deployment environment for the user study not yet chosen** (server, domain, SMTP provider) | Medium | Medium | Choose it by 21.03.2027, before the system is deployed for the user study; the system runs with Docker Compose on any virtual machine (NFR-POR-02) | Both |
 | R12 | **Security of user data** (passwords, tokens, personal data from interviews) | Low | High | No secrets in the repository (`.gitignore`, `.env.example` with placeholders); hashed passwords; anonymised interview notes | Both |
 | R13 | **Loss of work** | Low | High | All work is pushed to GitHub; `main` is protected and changed only through reviewed pull requests | Both |
 
@@ -38,7 +38,7 @@
 
 ## 2. Dependencies
 
-### 2.1 Task dependencies (pre-defense 1)
+### 2.1 Task dependencies (pre-defense 1, approbation period)
 
 | Task | Depends on | Reason |
 |---|---|---|
@@ -93,5 +93,5 @@ These dependencies are also recorded in YouTrack as "depends on" links between t
 | Video hosting (YouTube, Vimeo) | Video lessons (FR-LRN-04) | Links are checked during moderation (R15) |
 | SMTP provider and hosting for the user study | Emails (FR-NOT-02), user study | Chosen together with the deployment environment (R16) |
 | Participants of the user study | Evaluation (verification and evaluation plan, section 4) | Recruit more people than the minimum (R17) |
-| University schedule (pre-defense dates) | Milestones M2–M4 | Update milestones when dates are announced (R2) |
+| University schedule (pre-defense dates) | Milestone M2 | Update the milestone when its date is announced (R2) |
 | GitHub and YouTrack availability | All work | Work is also kept in local clones of the repository |

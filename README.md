@@ -59,7 +59,7 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 
 ## Current status
 
-**Pre-defense 1 (24.10.2026):** analysis, requirements, architecture, prototype and verification plan are completed. The application is not implemented yet. The milestones are described in [milestones](docs/10-project-management/milestones.md).
+**Pre-defense 1, approbation period (24.10.2026):** analysis, requirements, architecture, prototype and verification plan are completed. The application is not implemented yet. The milestones are described in [milestones](docs/10-project-management/milestones.md).
 
 ## Technologies
 

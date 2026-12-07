@@ -22,4 +22,12 @@
 
 ## Pre-defense tags
 
-Submitted versions are tagged `pre-defense-1`, `pre-defense-2` and `final-pre-defense`. Tags are never moved or replaced.
+Each pre-defense submission is marked with a Git tag. Tag names are announced by the department:
+
+| Stage | Tag |
+|---|---|
+| Pre-defense 1 — approbation period | `prob-period-1` |
+| Pre-defense 2 — readiness assessment | TBD |
+| Final pre-defense | TBD |
+
+Tags are never moved or replaced.
