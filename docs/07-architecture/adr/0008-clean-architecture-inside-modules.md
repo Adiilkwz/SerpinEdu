@@ -1,6 +1,6 @@
 # ADR-0008: Clean Architecture layers inside each module
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 04.12.2026
 
 ## Context

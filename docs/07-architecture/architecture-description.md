@@ -281,7 +281,7 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
 | [0005](adr/0005-object-storage-for-files.md) | Store files in S3-compatible object storage (MinIO) | Accepted |
 | [0006](adr/0006-background-jobs-in-postgresql.md) | Run background jobs from a PostgreSQL job table in a worker | Accepted |
 | [0007](adr/0007-notification-polling.md) | Update the notification counter by polling | Accepted |
-| [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Proposed |
+| [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Accepted |
 
 ## 11. Consistency with other documents
 
