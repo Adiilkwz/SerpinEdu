@@ -21,14 +21,15 @@
 - Interview notes must be anonymized (e.g. "Respondent 1, 3rd-year student").
 - Every use of a generative AI tool is recorded in [`docs/ai-usage.md`](docs/ai-usage.md) in the same pull request as its result: tool and version, purpose, document or stage, date, how the result was checked and what the team did itself.
 
-## Pre-defense tags
+## Submission tags
 
-Each pre-defense submission is marked with a Git tag. Tag names are announced by the department:
+Each submission (Prob-Period-1 and every pre-defense) is marked with a Git tag. Tag names are announced by the department:
 
-| Stage | Tag |
+| Submission | Tag |
 |---|---|
-| Pre-defense 1 — approbation period | `prob-period-1` |
-| Pre-defense 2 — readiness assessment | TBD |
+| Prob-Period-1 — approbation period | `prob-period-1` |
+| Pre-defense 1 | TBD |
+| Pre-defense 2 | TBD |
 | Final pre-defense | TBD |
 
 Tags are never moved or replaced.
