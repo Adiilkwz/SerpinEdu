@@ -80,11 +80,11 @@ These are the team's own open points. The team will ask the supervisor about the
 
 | #  | Question                                                                                                                                                                                         | Related        |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| Q1 | The user study lasts four weeks and must start at least five weeks before the final pre-defense. Is this schedule realistic once the dates of pre-defense 2 and the final pre-defense are known? | DIP-11, DIP-18 |
+| Q1 | The user study lasts four weeks and must start at least five weeks before the final pre-defense. Is this schedule realistic once the dates of pre-defense 2 (readiness assessment) and the final pre-defense are known? | DIP-11, DIP-18 |
 | Q2 | Which environment should be used to deploy the system for the user study (university server or a cloud virtual machine)?                                                                         | R16            |
 
 The questions on the backend architecture and on the baseline of the evaluation were answered in review 2 (F8, F9).
 
 ## 7. Next review
 
-Before pre-defense 2. The date will be agreed with the supervisor.
+Before pre-defense 2 (readiness assessment). The date will be agreed with the supervisor.

@@ -2,18 +2,20 @@
 
 ## Overview
 
+The university guidelines for the diploma project (approved on 10.11.2026, chapter 4, Table 4.1) define three pre-defense stages: the approbation period (September–October), the readiness assessment (December–January) and the final pre-defense (according to the academic calendar). In this repository they are numbered pre-defense 1, pre-defense 2 and final pre-defense.
+
 | # | Milestone | Date | Git tag | Expected result |
 |---|---|---|---|---|
-| M1 | **Pre-defense 1** | 24.10.2026 | `prob-period-1` | Analysis, requirements, architecture, prototype and verification plan completed |
-| M2 | **Pre-defense 2** | TBD | `pre-defense-2` | TBD |
-| M3 | **Final pre-defense** | TBD | `final-pre-defense` | TBD |
-| M4 | **Defense** | TBD | — | Final version of the system and thesis |
+| M1 | **Pre-defense 1 — approbation period** | September–October 2026; submitted 24.10.2026 | `prob-period-1` | Analysis, requirements, architecture, prototype and verification plan completed |
+| M2 | **Pre-defense 2 — readiness assessment** | December 2026 – January 2027; date TBD | TBD | Main structure of the system built according to the approved architecture; requirements documented; design diagrams (UML, ER, architecture); main user scenarios, interfaces and core functionality implemented; demonstration of an intermediate version; justification of the chosen technologies. For SerpinEdu: a student registers, enrols in a free course, completes lessons and receives XP, a level and a streak |
+| M3 | **Final pre-defense** | 24–29.05.2027 (academic calendar) | TBD | Main functionality implemented according to the requirements; goal and objectives achieved; working product demonstrated with test results that confirm the main requirements; results analysed, conclusions and practical significance stated; completed thesis with references, appendices, figures and tables; presentation for the defense. For SerpinEdu: the test report and the results of the user study ([verification and evaluation plan](../09-verification-plan/verification-and-evaluation-plan.md)) |
+| M4 | **Defense** | 31.05–30.06.2027 (academic calendar) | — | Final version of the system and thesis |
 
-Dates of M2–M4 will be added when they are announced by the university. Intermediate milestones between M1 and M2 will be defined after pre-defense 1.
+The exact date of M2 and the tag names of M2 and M3 will be added when the department announces them.
 
 Each pre-defense submission is marked with a Git tag. Tags are never moved or replaced; a summary of each submission is written in [`docs/pre-defense/`](../pre-defense/).
 
-## M1 — Pre-defense 1 (24.10.2026)
+## M1 — Pre-defense 1: approbation period (24.10.2026)
 
 Required content (from the pre-defense requirements) and the tasks that deliver it:
 

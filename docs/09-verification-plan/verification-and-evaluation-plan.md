@@ -2,7 +2,7 @@
 
 **Project:** SerpinEdu — Development of a Management System of Educational Electronic Courses
 **Task:** DIP-11
-**Status:** Version 1 (pre-defense 1)
+**Status:** Version 1 (pre-defense 1, approbation period)
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ The plan has two parts:
 | Activity | Question it answers | Method | When |
 |---|---|---|---|
 | Unit and integration tests | Does each function behave as specified? | Automated tests, run on every pull request | During implementation |
-| End-to-end and manual tests | Do complete user scenarios work in the browser? | Automated browser tests and checklists | Before pre-defense 2 and the final pre-defense |
+| End-to-end and manual tests | Do complete user scenarios work in the browser? | Automated browser tests and checklists | Before pre-defense 2 (readiness assessment) and the final pre-defense |
 | Performance tests | Does the system meet the response-time targets under the reference load? | Load tests | Before the final pre-defense |
 | Code and configuration review | Are structure, security and maintainability rules followed? | Pull request review checklist, linters | Every pull request |
 | User study | Does gamification increase engagement compared with the baseline? Is the system usable? | Two groups, four weeks, system data and questionnaires | After the system is deployed |
@@ -273,15 +273,15 @@ The expected results are fixed before the study, so that they are not adjusted t
 
 ## 5. Schedule
 
-The dates of milestones M2–M4 are not fixed yet (see [milestones](../10-project-management/milestones.md)). The order is:
+The final pre-defense takes place on 24–29.05.2027; the exact date of pre-defense 2 (readiness assessment) is not announced yet (see [milestones](../10-project-management/milestones.md)). The order is:
 
 | Activity | Timing |
 |---|---|
 | Unit and integration tests, CI | Continuously from the start of implementation |
-| End-to-end and manual tests | For implemented features before pre-defense 2; all scenarios before the final pre-defense |
+| End-to-end and manual tests | For implemented features before pre-defense 2 (readiness assessment); all scenarios before the final pre-defense |
 | Performance tests | After the core functionality and the gamification subsystem are implemented |
 | Preparation of the study course and the questionnaires | Before the study; course content can be prepared in parallel with implementation |
-| User study (4 weeks) | After deployment and passed end-to-end tests; finished at least 1 week before the final pre-defense, to leave time for analysis. Because of its length, the study has to start at least 5 weeks before the final pre-defense |
+| User study (4 weeks) | After deployment and passed end-to-end tests; finished at least 1 week before the final pre-defense, to leave time for analysis. Because of its length, the study has to start at least 5 weeks before the final pre-defense, that is no later than 19.04.2027 |
 | Test report and evaluation report | Before the final pre-defense, in `docs/09-verification-plan/` |
 
 ## 6. Open points

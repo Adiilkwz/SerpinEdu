@@ -21,7 +21,7 @@
 | Architecture diagrams | Yerassyl Kuanyshov, Adil Ramazan | Each reviews the other's part |
 | Project documentation | Assigned per task in YouTrack | The other team member |
 
-## Completed tasks (pre-defense 1)
+## Completed tasks (pre-defense 1, approbation period)
 
 The assignee of each task in YouTrack is the same person who authored its commits and pull request.
 
