@@ -10,14 +10,14 @@ This log records the supervisor's feedback on the key deliverables and the team'
 
 | # | Date       | Format      | Participants                                       | Reviewed                                                                                                                                               |
 | - | ---------- | ----------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1 | 21.10.2026 | Online call | Khaimuldin Askar, Yerassyl Kuanyshov, Adil Ramazan | YouTrack project, GitHub repository and its structure, documentation for pre-defense 1                                                                 |
+| 1 | 21.10.2026 | Online call | Khaimuldin Askar, Yerassyl Kuanyshov, Adil Ramazan | YouTrack project, GitHub repository and its structure, documentation for Prob-Period-1                                                                 |
 | 2 | 22.10.2026 | Messenger   | Khaimuldin Askar, Yerassyl Kuanyshov, Adil Ramazan | Key decisions: architecture, evaluation plan, scope, technology stack, prototype. The wording was prepared by the team and confirmed by the supervisor |
 
 ### Review 1 — what was shown
 
-1. **YouTrack project** — the agile board with the tasks of pre-defense 1.
+1. **YouTrack project** — the agile board with the tasks of Prob-Period-1.
 2. **GitHub repository** — the repository and its folder structure.
-3. **Documentation** — the deliverables for pre-defense 1, which the supervisor compared with the pre-defense criteria (section 3).
+3. **Documentation** — the deliverables for Prob-Period-1, which the supervisor compared with the Prob-Period-1 criteria (section 3).
 
 ## 2. Feedback and decisions
 
@@ -27,7 +27,7 @@ This log records the supervisor's feedback on the key deliverables and the team'
 | F2  | 1      | GitHub repository                | The supervisor reviewed the repository and was satisfied with it                                               | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
 | F3  | 1      | All documents                    | Checked that the students' full names and the project title are the same in all documents (section 4)          | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
 | F4  | 1      | Repository structure             | Checked the structure of the repository                                                                        | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
-| F5  | 1      | All documents                    | Compared the files with the pre-defense 1 criteria (section 3)                                                 | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
+| F5  | 1      | All documents                    | Compared the files with the Prob-Period-1 criteria (section 3)                                                 | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
 | F6  | 1      | Git tags                         | Explained how to create tags in GitHub correctly                                                               | Accepted | The tag `prob-period-1` is created as explained, in DIP-15                                                                                                                                                                                   | Planned (DIP-15) |
 | F7  | 1      | Use of AI tools                  | Limited use of AI tools for preparing the documentation is acceptable                                          | Accepted | Where AI tools affected the content, this is stated in the document (e.g. AI-assisted translation of the interview notes in `docs/02-relevance-evidence/interviews/`)                                                                        | Done             |
 | F8  | 2      | Backend architecture             | Use Clean Architecture for the backend                                                                         | Accepted | The supervisor left the choice of the structure to the team. The team chose Clean Architecture layers inside each module (ADR-0008, DIP-22, accepted in DIP-34); the decision will be presented at the next review (DIP-33)                                                                                        | Done |
@@ -36,7 +36,7 @@ This log records the supervisor's feedback on the key deliverables and the team'
 | F11 | 2      | Technology comparison            | The selected stack is approved: Go, PostgreSQL, REST with OpenAPI, React with Next.js                          | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
 | F12 | 2      | Prototype                        | The prototype covers the key scenarios of all roles: guest, student, author and administrator                  | —       | No changes requested                                                                                                                                                                                                                           | Closed           |
 
-## 3. Pre-defense 1 criteria and where they are covered
+## 3. Prob-Period-1 criteria and where they are covered
 
 | #  | Criterion                        | Location in the repository                                                                                                                             |
 | -- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -64,7 +64,7 @@ This log records the supervisor's feedback on the key deliverables and the team'
 
 ## 5. Changes made by the team before the submission
 
-In addition to the supervisor's feedback, the team checked all documents for consistency before the pre-defense 1 submission. The findings were fixed in separate tasks:
+In addition to the supervisor's feedback, the team checked all documents for consistency before the Prob-Period-1 submission. The findings were fixed in separate tasks:
 
 | Task   | Change                                                                                                                                |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,11 +80,11 @@ These are the team's own open points. The team will ask the supervisor about the
 
 | #  | Question                                                                                                                                                                                         | Related        |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| Q1 | The user study lasts four weeks and must start at least five weeks before the final pre-defense. Is this schedule realistic once the dates of pre-defense 2 (readiness assessment) and the final pre-defense are known? | DIP-11, DIP-18 |
+| Q1 | The user study lasts four weeks and must start at least five weeks before the final pre-defense. Is this schedule realistic once the dates of pre-defense 1 and pre-defense 2 are known? | DIP-11, DIP-18 |
 | Q2 | Which environment should be used to deploy the system for the user study (university server or a cloud virtual machine)?                                                                         | R16            |
 
 The questions on the backend architecture and on the baseline of the evaluation were answered in review 2 (F8, F9).
 
 ## 7. Next review
 
-Before pre-defense 2 (readiness assessment). The date will be agreed with the supervisor.
+Before pre-defense 1. The date will be agreed with the supervisor.

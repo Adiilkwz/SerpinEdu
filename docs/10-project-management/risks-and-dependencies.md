@@ -9,7 +9,7 @@
 | ID | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|---|
 | R1 | **Limited team capacity.** Two people for a broad scope (marketplace, learning, administration, gamification) | High | High | Prioritise requirements (must / should / could); implement must-have features first; optional items (e.g. mobile layout) are dropped first; review scope at each pre-defense | Both |
-| R2 | **Fixed academic deadlines; the exact date of pre-defense 2 (readiness assessment) is not announced yet** | Medium | High | Work in small tasks; keep `main` in a presentable state at all times; tag each submission | Both |
+| R2 | **Fixed academic deadlines; the dates of pre-defense 1 and pre-defense 2 are not announced yet** | Medium | High | Work in small tasks; keep `main` in a presentable state at all times; tag each submission | Both |
 | R3 | **Difficulty finding interview participants** — *closed: 5 interviews conducted (DIP-3)* | Medium | Medium | Invite students and online course users from the team's network; allow remote calls; minimum of 3 interviews | Both |
 | R4 | **Late or unavailable supervisor feedback before a deadline** | Medium | Medium | Send drafts early (at least two days before a pre-defense); record feedback and decisions in `docs/11-supervisor-feedback/` | Both |
 | R5 | **Requirement changes after supervisor or committee feedback** | Medium | Medium | Keep requirements under version control; every change goes through a YouTrack task and a pull request | Both |
@@ -38,7 +38,7 @@
 
 ## 2. Dependencies
 
-### 2.1 Task dependencies (pre-defense 1, approbation period)
+### 2.1 Task dependencies (Prob-Period-1, approbation period)
 
 | Task | Depends on | Reason |
 |---|---|---|
@@ -50,7 +50,7 @@
 | DIP-16 – DIP-20 Consistency fixes | DIP-2 – DIP-12 | Earlier documents are aligned with later results (interviews, requirements, architecture, verification plan) |
 | DIP-13 Supervisor feedback | DIP-2 – DIP-12, DIP-16 – DIP-20 | The supervisor reviews the prepared deliverables |
 | DIP-14 README | DIP-2 – DIP-13 | The README links to all deliverables |
-| DIP-15 Pre-defense tag | All tasks | The tag marks the final submitted version |
+| DIP-15 Prob-Period-1 tag | All tasks | The tag marks the final submitted version |
 
 ```mermaid
 flowchart LR
@@ -93,5 +93,5 @@ These dependencies are also recorded in YouTrack as "depends on" links between t
 | Video hosting (YouTube, Vimeo) | Video lessons (FR-LRN-04) | Links are checked during moderation (R15) |
 | SMTP provider and hosting for the user study | Emails (FR-NOT-02), user study | Chosen together with the deployment environment (R16) |
 | Participants of the user study | Evaluation (verification and evaluation plan, section 4) | Recruit more people than the minimum (R17) |
-| University schedule (pre-defense dates) | Milestone M2 | Update the milestone when its date is announced (R2) |
+| University schedule (pre-defense dates) | Milestones M2 and M3 | Update the milestones when their dates are announced (R2) |
 | GitHub and YouTrack availability | All work | Work is also kept in local clones of the repository |
