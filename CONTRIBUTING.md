@@ -19,6 +19,7 @@
 - One commit = one coherent change with a descriptive message.
 - Never commit secrets or personal data. Configuration is read from environment variables; `.env.example` contains only placeholder values.
 - Interview notes must be anonymized (e.g. "Respondent 1, 3rd-year student").
+- Every use of a generative AI tool is recorded in [`docs/ai-usage.md`](docs/ai-usage.md) in the same pull request as its result: tool and version, purpose, document or stage, date, how the result was checked and what the team did itself.
 
 ## Pre-defense tags
 

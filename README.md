@@ -94,6 +94,7 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 | 11 | Team, milestones, risks and dependencies | [docs/10-project-management](docs/10-project-management/milestones.md) |
 | 12 | Supervisor feedback | [docs/11-supervisor-feedback](docs/11-supervisor-feedback/supervisor-feedback-log.md) |
 | 13 | Pre-defense submissions | [docs/pre-defense](docs/pre-defense/pre-defense-1.md) |
+| 14 | Use of AI tools | [docs/ai-usage.md](docs/ai-usage.md) |
 
 ## Repository structure
 
