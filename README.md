@@ -124,3 +124,9 @@ Every work item is a YouTrack task (`DIP-<number>`). Each task is developed in i
 ## Setup, run and test
 
 Setup, run and test instructions will be added as soon as runnable code is available.
+
+The API specification [`backend/api/openapi.yaml`](backend/api/openapi.yaml) is checked with Redocly CLI (requires Node.js):
+
+```
+npx @redocly/cli lint backend/api/openapi.yaml
+```

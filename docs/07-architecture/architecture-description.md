@@ -285,7 +285,7 @@ Requirements: FR-CAT-06, FR-LRN-03, FR-LRN-04.
  
 | Concern | Approach | Requirements |
 |---|---|---|
-| Authentication | Access token (JWT) for 15 minutes and refresh token for 30 days; passwords hashed with bcrypt or Argon2 | NFR-SEC-01, NFR-SEC-02 |
+| Authentication | Access token (JWT) for 15 minutes and refresh token for 30 days; the refresh token is kept in an HttpOnly cookie ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)); passwords hashed with bcrypt or Argon2 | NFR-SEC-01, NFR-SEC-02 |
 | Authorisation | Role check for every endpoint in the HTTP server: 401 without a token, 403 with an insufficient role | FR-ACC-05, NFR-SEC-03 |
 | Input and output | Parameterised SQL; user text escaped when displayed | NFR-SEC-04 |
 | Configuration and secrets | Environment variables; `.env.example` contains only placeholders | NFR-SEC-06 |
@@ -309,6 +309,7 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
 | [0006](adr/0006-background-jobs-in-postgresql.md) | Run background jobs from a PostgreSQL job table in a worker | Accepted |
 | [0007](adr/0007-notification-polling.md) | Update the notification counter by polling | Accepted |
 | [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Accepted |
+| [0009](adr/0009-refresh-token-in-httponly-cookie.md) | Keep the refresh token in an HttpOnly cookie | Proposed |
  
 ## 11. Consistency with other documents
  
@@ -331,6 +332,6 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
  
 ## 13. Open questions
  
-- How the web application keeps the tokens in the browser.
+- How the web application keeps the tokens in the browser: proposed in [ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md).
 - Which library generates the PDF certificates.
 - Where the system is deployed for the demonstration, and which SMTP provider is used there.

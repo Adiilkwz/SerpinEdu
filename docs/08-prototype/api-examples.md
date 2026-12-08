@@ -1,17 +1,17 @@
 # API Examples
 
-**Task:** DIP-10
-**Status:** Draft. These examples show the proposed REST contract behind the mockups in [`prototype.md`](prototype.md). The binding contract will be the OpenAPI specification in `backend/api/openapi.yaml` (NFR-MNT-02). If the two differ, the OpenAPI specification wins and this file is updated.
+**Task:** DIP-10; updated in DIP-31
+**Status:** Draft. These examples show the proposed REST contract behind the mockups in [`prototype.md`](prototype.md). The binding contract is the OpenAPI specification in [`backend/api/openapi.yaml`](../../backend/api/openapi.yaml) (NFR-MNT-02). If the two differ, the OpenAPI specification wins and this file is updated.
 
-## Conventions (proposed)
+## Conventions
 
 | Topic | Convention |
 |---|---|
 | Base path | `/api/v1` |
 | Format | JSON, field names in `snake_case`, dates in ISO 8601 with time zone offset |
-| Authentication | `Authorization: Bearer <access_token>`; access token lives 15 minutes, refresh token 30 days (NFR-SEC-02) |
+| Authentication | `Authorization: Bearer <access_token>`; access token lives 15 minutes. The refresh token lives 30 days and is kept in the HttpOnly cookie `refresh_token` (NFR-SEC-02, [ADR-0009](../07-architecture/adr/0009-refresh-token-in-httponly-cookie.md)) |
 | Money | Amount in cents plus currency code: `{"amount": 1999, "currency": "USD"}` |
-| Errors | `{"error": {"code": "...", "message": "..."}}` with the matching HTTP status |
+| Errors | `{"error": {"code": "...", "message": "..."}}` with the matching HTTP status; errors of single fields are listed in `details`: `[{"field": "...", "code": "..."}]` |
 
 All IDs, names and numbers below are sample data that match the mockups.
 
@@ -58,18 +58,20 @@ Content-Type: application/json
 
 ```http
 HTTP/1.1 200 OK
+Set-Cookie: refresh_token=<opaque token>; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=2592000
 
 {
   "access_token": "<jwt>",
   "access_token_expires_in": 900,
-  "refresh_token": "<opaque token>",
   "user": { "id": "3e8a1f6b-2c4d-4e7f-8a9b-0c1d2e3f4a5b", "role": "student" }
 }
 ```
 
+The refresh token is not in the response body. `POST /api/v1/auth/refresh` returns a new access token and replaces the cookie (ADR-0009).
+
 ## 3. Search and filter the catalog (screen 1.2, FR-CAT-02, FR-CAT-03)
 
-Available to guests, no token needed.
+Available to guests, no token needed. The filters (FR-CAT-03) are not yet in `openapi.yaml`; version 0.1.0 of the specification supports `q`, `page` and `page_size`.
 
 ```http
 GET /api/v1/courses?q=python&category=programming&level=beginner&price=paid&min_rating=4&language=en&page=1&page_size=20
@@ -89,7 +91,8 @@ HTTP/1.1 200 OK
       "language": "en",
       "price": { "amount": 1999, "currency": "USD" },
       "rating": { "average": 4.7, "count": 128 },
-      "students_count": 1240
+      "students_count": 1240,
+      "cover_url": "https://storage.example.com/serpinedu-media/covers/c2f7a1d4.png"
     }
   ],
   "page": 1,
@@ -121,7 +124,7 @@ HTTP/1.1 201 Created
     "status": "successful",
     "created_at": "2026-10-22T10:02:00+05:00"
   },
-  "enrollment": { "course_id": "c2f7a1d4-3b8e-4c6a-9f10-5e2d7b8a4c11", "progress_percent": 0 }
+  "enrollment": { "course_id": "c2f7a1d4-3b8e-4c6a-9f10-5e2d7b8a4c11", "progress_percent": 0, "enrolled_at": "2026-10-22T10:02:00+05:00" }
 }
 ```
 
