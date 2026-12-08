@@ -1,0 +1,531 @@
+@startuml er
+' Entity-relationship diagram (data model) for SerpinEdu.
+' Tables are grouped by their owning module (architecture description, sections 6 and 7).
+' Conventions: ids are uuid; timestamps are timestamptz in UTC (NFR-REL-03);
+' money is stored in cents with the currency USD; PK = primary key, FK = foreign key,
+' UK = unique key. Composite unique keys and checks are listed below the columns.
+
+hide circle
+hide empty methods
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E40AF
+}
+
+title ER Diagram — SerpinEdu
+
+package "auth" {
+  entity refresh_tokens {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * token_hash : text <<UK>>
+    * expires_at : timestamptz
+    revoked_at : timestamptz
+    * created_at : timestamptz
+  }
+
+  entity email_tokens {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * purpose : text
+    * token_hash : text <<UK>>
+    * expires_at : timestamptz
+    used_at : timestamptz
+    * created_at : timestamptz
+    ..
+    purpose: email_confirmation |
+    password_reset
+  }
+}
+
+package "user" {
+  entity roles {
+    * code : text <<PK>>
+    ..
+    seed: student, author, administrator
+  }
+
+  entity users {
+    * id : uuid <<PK>>
+    --
+    * name : text
+    * email : text <<UK>>
+    * password_hash : text
+    * role : text <<FK>>
+    email_confirmed_at : timestamptz
+    * interface_language : text
+    * time_zone : text
+    * created_at : timestamptz
+    * updated_at : timestamptz
+    ..
+    interface_language: en | ru
+  }
+
+  entity author_applications {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * status : text
+    decided_by : uuid <<FK>>
+    decided_at : timestamptz
+    * created_at : timestamptz
+    ..
+    status: pending | approved | rejected
+  }
+}
+
+package "catalog" {
+  entity categories {
+    * id : uuid <<PK>>
+    --
+    * slug : text <<UK>>
+    * name_en : text
+    * name_ru : text
+    * created_at : timestamptz
+  }
+}
+
+package "course" {
+  entity courses {
+    * id : uuid <<PK>>
+    --
+    * author_id : uuid <<FK>>
+    * category_id : uuid <<FK>>
+    * title : text
+    * description : text
+    * level : text
+    * language : text
+    * target_audience : text
+    cover_object_key : text
+    * price_cents : integer
+    * currency : text
+    * status : text
+    preview_lesson_id : uuid <<FK>>
+    hidden_at : timestamptz
+    published_at : timestamptz
+    * created_at : timestamptz
+    * updated_at : timestamptz
+    ..
+    status: draft | pending_review |
+    published | rejected
+    price_cents >= 0 (0 = free)
+    currency = USD
+  }
+
+  entity course_modules {
+    * id : uuid <<PK>>
+    --
+    * course_id : uuid <<FK>>
+    * title : text
+    * position : integer
+    ..
+    UK (course_id, position)
+  }
+
+  entity lessons {
+    * id : uuid <<PK>>
+    --
+    * module_id : uuid <<FK>>
+    * title : text
+    * type : text
+    * position : integer
+    video_url : text
+    text_content : text
+    * created_at : timestamptz
+    * updated_at : timestamptz
+    ..
+    type: video | text | test
+    UK (module_id, position)
+  }
+
+  entity attachments {
+    * id : uuid <<PK>>
+    --
+    * lesson_id : uuid <<FK>>
+    * file_name : text
+    * object_key : text
+    * size_bytes : bigint
+    * created_at : timestamptz
+  }
+}
+
+package "quiz" {
+  entity tests {
+    * id : uuid <<PK>>
+    --
+    * lesson_id : uuid <<FK, UK>>
+    * passing_score_percent : smallint
+    attempt_limit : smallint
+    ..
+    passing_score_percent 1–100
+    attempt_limit null = unlimited
+  }
+
+  entity test_questions {
+    * id : uuid <<PK>>
+    --
+    * test_id : uuid <<FK>>
+    * text : text
+    * position : integer
+    ..
+    UK (test_id, position)
+  }
+
+  entity answer_options {
+    * id : uuid <<PK>>
+    --
+    * question_id : uuid <<FK>>
+    * text : text
+    * is_correct : boolean
+    * position : integer
+  }
+
+  entity test_attempts {
+    * id : uuid <<PK>>
+    --
+    * test_id : uuid <<FK>>
+    * student_id : uuid <<FK>>
+    * attempt_number : smallint
+    * score_percent : smallint
+    * passed : boolean
+    * submitted_at : timestamptz
+    ..
+    UK (test_id, student_id,
+    attempt_number)
+  }
+
+  entity attempt_answers {
+    * attempt_id : uuid <<PK, FK>>
+    * option_id : uuid <<PK, FK>>
+    --
+    * question_id : uuid <<FK>>
+  }
+}
+
+package "enrollment" {
+  entity enrollments {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * course_id : uuid <<FK>>
+    * created_at : timestamptz
+    ..
+    UK (student_id, course_id)
+  }
+}
+
+package "learning" {
+  entity lesson_completions {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * lesson_id : uuid <<FK>>
+    * completed_at : timestamptz
+    ..
+    UK (student_id, lesson_id)
+  }
+
+  entity course_completions {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * course_id : uuid <<FK>>
+    * completed_at : timestamptz
+    ..
+    UK (student_id, course_id)
+  }
+}
+
+package "payment" {
+  entity purchases {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * course_id : uuid <<FK>>
+    * price_cents : integer
+    * currency : text
+    * status : text
+    * commission_percent : numeric(5,2)
+    * commission_cents : integer
+    * created_at : timestamptz
+    ..
+    status: successful | failed
+    commission_percent: rate valid
+    at the time of purchase
+  }
+
+  entity commission_rates {
+    * id : uuid <<PK>>
+    --
+    * percent : numeric(5,2)
+    * valid_from : timestamptz <<UK>>
+    * created_by : uuid <<FK>>
+    ..
+    percent 0–100
+  }
+}
+
+package "gamification" {
+  entity xp_rules {
+    * activity_type : text <<PK>>
+    --
+    * xp : integer
+    ..
+    seed: lesson_completed 10,
+    test_passed 20, course_completed 200
+  }
+
+  entity level_thresholds {
+    * level : integer <<PK>>
+    --
+    * min_xp : integer <<UK>>
+    ..
+    seed: 1 → 0, 2 → 100, 3 → 300, …
+  }
+
+  entity xp_awards {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * source_type : text
+    * source_id : uuid
+    * xp : integer
+    * awarded_at : timestamptz
+    ..
+    UK (student_id, source_type,
+    source_id)
+    index (awarded_at)
+    source_type: lesson | test | course
+  }
+
+  entity student_stats {
+    * student_id : uuid <<PK, FK>>
+    --
+    * total_xp : integer
+    * level : integer
+    * current_streak : integer
+    * longest_streak : integer
+    last_active_date : date
+    * gamification_hidden : boolean
+    * updated_at : timestamptz
+    ..
+    last_active_date: in the
+    student's time zone
+  }
+
+  entity achievements {
+    * id : uuid <<PK>>
+    --
+    * code : text <<UK>>
+    * name_en : text
+    * name_ru : text
+    * description_en : text
+    * description_ru : text
+    * event_type : text
+    * condition : jsonb
+    * is_active : boolean
+    * created_at : timestamptz
+  }
+
+  entity student_achievements {
+    * student_id : uuid <<PK, FK>>
+    * achievement_id : uuid <<PK, FK>>
+    --
+    * earned_at : timestamptz
+  }
+
+  entity gamification_settings {
+    * id : uuid <<PK>>
+    --
+    * leaderboard_time_zone : text
+    * valid_from : timestamptz <<UK>>
+    * created_by : uuid <<FK>>
+  }
+}
+
+package "certificate" {
+  entity certificates {
+    * id : uuid <<PK>>
+    --
+    * number : text <<UK>>
+    * student_id : uuid <<FK>>
+    * course_id : uuid <<FK>>
+    * status : text
+    object_key : text
+    * issued_at : timestamptz
+    ..
+    status: pending | ready
+    UK (student_id, course_id)
+  }
+}
+
+package "review" {
+  entity reviews {
+    * id : uuid <<PK>>
+    --
+    * student_id : uuid <<FK>>
+    * course_id : uuid <<FK>>
+    * rating : smallint
+    text : text
+    hidden_at : timestamptz
+    * created_at : timestamptz
+    * updated_at : timestamptz
+    ..
+    rating 1–5
+    UK (student_id, course_id)
+  }
+}
+
+package "qna" {
+  entity lesson_questions {
+    * id : uuid <<PK>>
+    --
+    * lesson_id : uuid <<FK>>
+    * student_id : uuid <<FK>>
+    * text : text
+    hidden_at : timestamptz
+    * created_at : timestamptz
+  }
+
+  entity answers {
+    * id : uuid <<PK>>
+    --
+    * question_id : uuid <<FK>>
+    * author_id : uuid <<FK>>
+    * text : text
+    * created_at : timestamptz
+  }
+}
+
+package "moderation" {
+  entity moderation_decisions {
+    * id : uuid <<PK>>
+    --
+    * course_id : uuid <<FK>>
+    * administrator_id : uuid <<FK>>
+    * decision : text
+    comment : text
+    * decided_at : timestamptz
+    ..
+    decision: approved | rejected
+  }
+
+  entity reports {
+    * id : uuid <<PK>>
+    --
+    * reporter_id : uuid <<FK>>
+    * target_type : text
+    * target_id : uuid
+    * reason : text
+    * status : text
+    resolved_by : uuid <<FK>>
+    resolved_at : timestamptz
+    * created_at : timestamptz
+    ..
+    target_type: course | review | question
+    status: open | content_hidden |
+    dismissed
+  }
+}
+
+package "notification" {
+  entity notifications {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * type : text
+    * payload : jsonb
+    read_at : timestamptz
+    * created_at : timestamptz
+    ..
+    index (user_id, read_at)
+  }
+}
+
+package "platform (queue)" {
+  entity jobs {
+    * id : uuid <<PK>>
+    --
+    * type : text
+    * payload : jsonb
+    * status : text
+    * attempts : smallint
+    * max_attempts : smallint
+    * run_at : timestamptz
+    last_error : text
+    * created_at : timestamptz
+    * updated_at : timestamptz
+    ..
+    status: pending | running | done | failed
+    index (status, run_at)
+  }
+}
+
+' --- Relations ---
+
+' auth and user (relations to users are described in the legend)
+roles ||--o{ users
+
+' course structure
+categories ||--o{ courses
+courses ||--o{ course_modules
+course_modules ||--o{ lessons
+courses |o--o| lessons : preview_lesson
+lessons ||--o{ attachments
+
+' quiz
+lessons ||--o| tests
+tests ||--o{ test_questions
+test_questions ||--o{ answer_options
+tests ||--o{ test_attempts
+test_attempts ||--o{ attempt_answers
+answer_options ||--o{ attempt_answers
+test_questions ||--o{ attempt_answers
+
+' enrollment and learning
+courses ||--o{ enrollments
+lessons ||--o{ lesson_completions
+courses ||--o{ course_completions
+
+' payment
+courses ||--o{ purchases
+
+' gamification
+achievements ||--o{ student_achievements
+
+' certificate, review, qna
+courses ||--o{ certificates
+courses ||--o{ reviews
+lessons ||--o{ lesson_questions
+lesson_questions ||--o{ answers
+
+' moderation and notification
+courses ||--o{ moderation_decisions
+
+' --- Layout only: hidden links move some modules to lower rows ---
+' PlantUML crops PNG images wider than 4096 px, so the diagram is kept narrow.
+users -[hidden]down- notifications
+notifications -[hidden]down- jobs
+purchases -[hidden]down- reviews
+commission_rates -[hidden]down- certificates
+reviews -[hidden]down- reports
+certificates -[hidden]down- moderation_decisions
+student_stats -[hidden]down- xp_rules
+
+legend bottom left
+  Columns that refer to a user (user_id, student_id, author_id,
+  administrator_id, reporter_id, created_by, decided_by,
+  resolved_by) are foreign keys to users.id; these relations
+  are not drawn to keep the diagram readable.
+  xp_awards.source_id and reports.target_id point to rows of
+  different tables (by source_type / target_type) and have no
+  foreign key; the owning module checks them.
+  XP values, level thresholds and achievement rules are rows,
+  not constants in code (NFR-MNT-04).
+endlegend
+
+@enduml
