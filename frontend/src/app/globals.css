@@ -1,0 +1,136 @@
+/*
+ * Design tokens and base styles of SerpinEdu.
+ * Colours, radii, sizes and the content width follow the UX prototype (DIP-10).
+ * The prototype font Plus Jakarta Sans has no Cyrillic letters, so the interface uses
+ * Manrope for English and Russian (FR-UI-01); see the root layout.
+ */
+
+:root {
+  /* Brand */
+  --color-primary: #1e40af;
+  --color-primary-hover: #1e3a8a;
+  --color-primary-soft: #e0e7ff;
+  --color-primary-softer: #eef2ff;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: #dbeafe;
+
+  --color-accent: #f59e0b;
+  --color-accent-strong: #b45309;
+  --color-accent-soft: #fef3c7;
+  --color-on-accent: #111827;
+  --color-on-accent-soft: #92400e;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-danger: #b91c1c;
+
+  /* Text */
+  --color-text: #111827;
+  --color-text-secondary: #374151;
+  --color-text-muted: #4b5563;
+
+  /* Surfaces and borders */
+  --color-background: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
+
+  /* Type scale */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-base: 15px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 22px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 32px;
+  --font-size-5xl: 40px;
+
+  /* Layout */
+  --content-width: 1200px;
+  --page-padding: 24px;
+  --header-height: 64px;
+
+  /* Focus ring for keyboard users (NFR-USE-03): blue on light surfaces (8.7:1 on white);
+     sections with a dark background set --focus-ring-color to --color-focus-on-dark (6:1 on blue). */
+  --focus-ring-color: var(--color-primary);
+  --color-focus-on-dark: #fcd34d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* Hides an element visually but keeps it for screen readers, e.g. a label of a search field. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
