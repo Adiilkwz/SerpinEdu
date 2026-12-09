@@ -25,6 +25,45 @@
   },
   "HomePage": {
     "title": "Learn new skills and keep your momentum every day",
-    "subtitle": "Courses from independent authors. Earn XP, level up, keep your daily streak and climb the weekly leaderboard."
+    "subtitle": "Courses from independent authors. Earn XP, level up, keep your daily streak and climb the weekly leaderboard.",
+    "collections": "New, popular and top-rated courses will appear here."
+  },
+  "Search": {
+    "label": "Search courses",
+    "placeholder": "What do you want to learn?",
+    "submit": "Search"
+  },
+  "Placeholder": {
+    "badge": "In development"
+  },
+  "CatalogPage": {
+    "title": "Catalog",
+    "text": "Published courses with search and filters will appear here.",
+    "searchFor": "Search: “{query}”"
+  },
+  "CoursePage": {
+    "title": "Course",
+    "text": "The course page will show the description, syllabus, author, level, language, price, rating and reviews."
+  },
+  "SignUpPage": {
+    "title": "Sign up",
+    "text": "The sign-up form will appear here."
+  },
+  "LogInPage": {
+    "title": "Log in",
+    "text": "The login form will appear here."
+  },
+  "LessonPage": {
+    "title": "Lesson",
+    "text": "The lesson page will show the video or text of the lesson and the button to mark it as completed."
+  },
+  "ProfilePage": {
+    "title": "Profile",
+    "text": "Your level, XP, daily streak and achievements will appear here."
+  },
+  "NotFoundPage": {
+    "title": "Page not found",
+    "text": "This page does not exist or has been moved.",
+    "homeLink": "Go to the home page"
   }
 }
