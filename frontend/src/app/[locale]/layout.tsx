@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer/Footer";
+import { Header } from "@/components/Header/Header";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -45,12 +47,21 @@ export default async function LocaleLayout({ children, params }: Props) {
   }
   setRequestLocale(locale);
   const messages = await getMessages();
+  const t = await getTranslations({ locale, namespace: "Common" });
 
   return (
     <html lang={locale} className={manrope.variable}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          {/* Lets keyboard users skip the header (NFR-USE-03). */}
+          <a href="#main" className="skip-link">
+            {t("skipToContent")}
+          </a>
+          <Header />
+          <main id="main" className="page">
+            {children}
+          </main>
+          <Footer />
         </NextIntlClientProvider>
       </body>
     </html>

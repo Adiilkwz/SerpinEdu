@@ -1,0 +1,23 @@
+.footer {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.link {
+  color: var(--color-text-muted);
+}

@@ -1,7 +1,27 @@
 {
+  "Common": {
+    "brand": "SerpinEdu",
+    "skipToContent": "Skip to main content"
+  },
   "Metadata": {
     "title": "SerpinEdu",
     "description": "Online courses from independent authors, with XP, levels, daily streaks and leaderboards."
+  },
+  "Header": {
+    "homeLink": "SerpinEdu home page",
+    "mainNavigation": "Main navigation",
+    "catalog": "Catalog",
+    "logIn": "Log in",
+    "signUp": "Sign up"
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "Footer": {
+    "catalog": "Catalog",
+    "diplomaProject": "Diploma project · Astana IT University · 2026"
   },
   "HomePage": {
     "title": "Learn new skills and keep your momentum every day",

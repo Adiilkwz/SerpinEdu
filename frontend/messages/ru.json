@@ -1,7 +1,27 @@
 {
+  "Common": {
+    "brand": "SerpinEdu",
+    "skipToContent": "Перейти к основному содержанию"
+  },
   "Metadata": {
     "title": "SerpinEdu",
     "description": "Онлайн-курсы от независимых авторов: XP, уровни, ежедневные серии и рейтинги."
+  },
+  "Header": {
+    "homeLink": "SerpinEdu, главная страница",
+    "mainNavigation": "Основная навигация",
+    "catalog": "Каталог",
+    "logIn": "Войти",
+    "signUp": "Регистрация"
+  },
+  "LocaleSwitcher": {
+    "label": "Язык",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "Footer": {
+    "catalog": "Каталог",
+    "diplomaProject": "Дипломный проект · Astana IT University · 2026"
   },
   "HomePage": {
     "title": "Осваивайте новые навыки и сохраняйте темп каждый день",

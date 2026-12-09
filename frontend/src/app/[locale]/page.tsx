@@ -15,9 +15,9 @@ export default function HomePage({ params }: Props) {
   const t = useTranslations("HomePage");
 
   return (
-    <main>
+    <div className="container">
       <h1>{t("title")}</h1>
       <p>{t("subtitle")}</p>
-    </main>
+    </div>
   );
 }
