@@ -156,3 +156,15 @@ The API specification [`backend/api/openapi.yaml`](backend/api/openapi.yaml) is 
 ```
 npx @redocly/cli lint backend/api/openapi.yaml
 ```
+
+### Continuous integration
+
+Every pull request to `main` and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) in GitHub Actions. The results are shown in the pull request, and branch protection of `main` requires all three checks to pass before merging.
+
+| Check | What it runs |
+|---|---|
+| Backend | `make lint` (gofmt, go vet), `make test`, `make build` |
+| Frontend | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run check:messages`, a check that `src/api/schema.d.ts` matches `openapi.yaml`, `npm run build` |
+| API contract | Redocly CLI lint of `backend/api/openapi.yaml` |
+
+The same checks can be run locally before pushing: the backend targets from the repository root (`make lint test build`), the frontend commands in `frontend/`, and the Redocly command above. Without `make` (for example on Windows), the backend checks are `gofmt -l .`, `go vet ./...`, `go test ./...` and `go build ./...` in `backend/`.

@@ -7,8 +7,8 @@
    `DIP-<number>-<short-description>` (e.g. `DIP-12-project-proposal`).
 3. Commit with the task ID as a prefix:
    `DIP-12: Add problem statement and target users`.
-4. Open a Pull Request to `main` using the PR template. The PR title starts with the task ID (`DIP-12: Write project proposal`).
-5. Another team member reviews and approves the PR before merging.
+4. Open a Pull Request to `main` using the PR template. The PR title starts with the task ID (`DIP-12: Write project proposal`). A draft pull request can be opened early to run the CI checks on every push.
+5. Before merging, another team member reviews and approves the PR, and all CI checks pass: Backend, Frontend and API contract (see [Continuous integration](README.md#continuous-integration)).
 6. Merge with **squash merge**: the PR title becomes the single commit message in `main`. Delete the branch after merging.
 7. Add the PR link to the YouTrack task and close the task only when its acceptance criteria are met.
 
