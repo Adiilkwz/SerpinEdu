@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS author_applications;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS roles;
