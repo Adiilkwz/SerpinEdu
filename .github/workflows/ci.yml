@@ -83,3 +83,23 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  api-contract:
+    name: API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REDOCLY_TELEMETRY: "off"
+      REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      # The OpenAPI specification is the contract between the web application and the API
+      # (NFR-MNT-02). Redocly CLI checks it with its recommended rules: errors fail the job,
+      # warnings are shown in the log.
+      - name: Lint openapi.yaml (Redocly CLI)
+        run: npx --yes @redocly/cli@2 lint backend/api/openapi.yaml
