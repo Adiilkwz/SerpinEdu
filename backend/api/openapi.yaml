@@ -64,6 +64,7 @@ info:
     | `email_not_confirmed` | 403 | The email must be confirmed first (FR-ACC-02) |
     | `not_enrolled` | 403 | The student is not enrolled in the course |
     | `not_found` | 404 | The resource does not exist or is not visible to the user |
+    | `method_not_allowed` | 405 | The path exists, but not for this HTTP method; see the header `Allow` |
     | `email_already_registered` | 409 | The email is already used by another account |
     | `already_enrolled` | 409 | The student is already enrolled in the course |
     | `payment_required` | 409 | The course is paid; enrolment needs a payment (FR-LRN-02, added later) |
@@ -75,6 +76,7 @@ info:
     | `file_too_large` | 413 | The file is larger than allowed |
     | `unsupported_media_type` | 415 | The file type is not allowed |
     | `too_many_requests` | 429 | Too many login attempts (NFR-SEC-05) |
+    | `internal_error` | 500 | An unexpected error on the server |
 
     Field codes in `details`: `required`, `too_short`, `too_long`, `invalid_format`,
     `invalid_value`, `out_of_range`, `unsupported_video_host`.
@@ -94,7 +96,38 @@ tags:
     description: Review of courses by an administrator
   - name: Learning
     description: Enrolment, lessons and lesson completion
+  - name: System
+    description: State of the API application
 paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Check that the API and the database are available
+      description: |
+        Used by Docker Compose and CI to wait until the API is ready (DIP-27). Returns `200`
+        when the database answers within 2 seconds and `503` when it does not.
+      x-roles: [guest, student, author, administrator]
+      security: []
+      responses:
+        '200':
+          description: The API and the database are available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+              example:
+                status: ok
+                database: ok
+        '503':
+          description: The database is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+              example:
+                status: unavailable
+                database: unavailable
   /auth/register:
     post:
       tags: [Auth]
@@ -1514,6 +1547,18 @@ components:
               code: too_many_requests
               message: Too many attempts. Try again in a minute.
   schemas:
+    HealthStatus:
+      type: object
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          enum: [ok, unavailable]
+          description: State of the API application
+        database:
+          type: string
+          enum: [ok, unavailable]
+          description: State of the database connection
     Error:
       type: object
       required: [error]
