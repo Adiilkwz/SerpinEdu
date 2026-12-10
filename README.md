@@ -123,7 +123,33 @@ Every work item is a YouTrack task (`DIP-<number>`). Each task is developed in i
 
 ## Setup, run and test
 
-Setup, run and test instructions will be added as soon as runnable code is available.
+Instructions to start the whole system with one command will be added together with Docker Compose.
+
+### Web application (`frontend/`)
+
+Requirements: Node.js 20.9 or later (an LTS version is recommended).
+
+```
+cd frontend
+npm ci
+npm run dev
+```
+
+The application opens at http://localhost:3000 and redirects to `/en` or `/ru` by the language of the browser. Requests to `/api/v1` are forwarded to the API application at `API_URL` (default `http://localhost:8080`, see [`.env.example`](.env.example)); another address can be set in `frontend/.env.local` before `npm run dev` or `npm run build`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds the application for production |
+| `npm run start` | Starts the built application |
+| `npm run lint` | Checks the code with ESLint |
+| `npm run typecheck` | Checks the TypeScript types |
+| `npm run check:messages` | Checks that `messages/en.json` and `messages/ru.json` contain the same texts |
+| `npm run api:types` | Generates `src/api/schema.d.ts` from `backend/api/openapi.yaml`; run it after every change of the API contract |
+
+All interface texts are in `frontend/messages/en.json` and `frontend/messages/ru.json`; a new text is added to both files.
+
+### API specification
 
 The API specification [`backend/api/openapi.yaml`](backend/api/openapi.yaml) is checked with Redocly CLI (requires Node.js):
 
