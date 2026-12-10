@@ -1,0 +1,42 @@
+# Checks every pull request to main and every push to main (DIP-32, NFR-MNT-05).
+# Branch protection on main requires these checks to pass before merging.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to the same branch cancels the checks that are still running for it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # The Go version comes from backend/go.mod, the same as on the developers' computers.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # The same Makefile targets as on a developer's computer.
+      - name: Format and vet (gofmt, go vet)
+        run: make lint
+
+      - name: Test
+        run: make test
+
+      - name: Build the API and the worker
+        run: make build
