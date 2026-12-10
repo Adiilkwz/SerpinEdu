@@ -1,0 +1,105 @@
+# Checks every pull request to main and every push to main (DIP-32, NFR-MNT-05).
+# Branch protection on main requires these checks to pass before merging.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to the same branch cancels the checks that are still running for it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # The Go version comes from backend/go.mod, the same as on the developers' computers.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # The same Makefile targets as on a developer's computer.
+      - name: Format and vet (gofmt, go vet)
+        run: make lint
+
+      - name: Test
+        run: make test
+
+      - name: Build the API and the worker
+        run: make build
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+
+      # Node.js 24 (LTS), the same major version as on the developers' computers.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Check the translations (EN/RU)
+        run: npm run check:messages
+
+      # src/api/schema.d.ts must be generated from the current backend/api/openapi.yaml.
+      - name: Check that the API types match openapi.yaml
+        run: |
+          npm run api:types
+          if ! git diff --exit-code -- src/api/schema.d.ts; then
+            echo "::error file=frontend/src/api/schema.d.ts::The API types are out of date. Run 'npm run api:types' in frontend/ and commit src/api/schema.d.ts."
+            exit 1
+          fi
+
+      - name: Build
+        run: npm run build
+
+  api-contract:
+    name: API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REDOCLY_TELEMETRY: "off"
+      REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      # The OpenAPI specification is the contract between the web application and the API
+      # (NFR-MNT-02). Redocly CLI checks it with its recommended rules: errors fail the job,
+      # warnings are shown in the log.
+      - name: Lint openapi.yaml (Redocly CLI)
+        run: npx --yes @redocly/cli@2 lint backend/api/openapi.yaml
