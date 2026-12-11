@@ -63,6 +63,7 @@ package "user" {
     * updated_at : timestamptz
     ..
     interface_language: en | ru
+    email is unique ignoring case
   }
 
   entity author_applications {
@@ -75,6 +76,7 @@ package "user" {
     * created_at : timestamptz
     ..
     status: pending | approved | rejected
+    one pending application per user
   }
 }
 
@@ -96,13 +98,13 @@ package "course" {
     * author_id : uuid <<FK>>
     * category_id : uuid <<FK>>
     * title : text
-    * description : text
-    * level : text
-    * language : text
-    * target_audience : text
+    description : text
+    level : text
+    language : text
+    target_audience : text
     cover_object_key : text
-    * price_cents : integer
-    * currency : text
+    price_cents : integer
+    currency : text
     * status : text
     preview_lesson_id : uuid <<FK>>
     hidden_at : timestamptz
@@ -114,6 +116,10 @@ package "course" {
     published | rejected
     price_cents >= 0 (0 = free)
     currency = USD
+    level: beginner | intermediate |
+    advanced; language: en | ru
+    empty fields allowed only in
+    draft and rejected (FR-AUT-07)
   }
 
   entity course_modules {
@@ -139,6 +145,8 @@ package "course" {
     * updated_at : timestamptz
     ..
     type: video | text | test
+    video: only video_url;
+    text: only text_content
     UK (module_id, position)
   }
 
@@ -343,7 +351,10 @@ package "gamification" {
     --
     * leaderboard_time_zone : text
     * valid_from : timestamptz <<UK>>
-    * created_by : uuid <<FK>>
+    created_by : uuid <<FK>>
+    ..
+    created_by is empty
+    for the first value
   }
 }
 

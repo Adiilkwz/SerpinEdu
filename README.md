@@ -149,6 +149,25 @@ The application opens at http://localhost:3000 and redirects to `/en` or `/ru` b
 
 All interface texts are in `frontend/messages/en.json` and `frontend/messages/ru.json`; a new text is added to both files.
 
+### Database migrations (`backend/migrations/`)
+
+The database schema is created by versioned SQL migrations in the format of [golang-migrate](https://github.com/golang-migrate/migrate): each migration is a pair of files `000001_<name>.up.sql` (apply) and `000001_<name>.down.sql` (roll back). They follow the ER diagram ([`er.puml`](diagrams/src/er.puml)).
+
+Install the migration tool once (requires Go):
+
+```
+go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+```
+
+The commands are run from the repository root and use the `POSTGRES_*` variables of `.env`; the database must be running.
+
+| Command | What it does |
+|---|---|
+| `make migrate-up` | Applies all new migrations |
+| `make migrate-down` | Rolls back the last migration |
+| `make migrate-down-all` | Rolls back all migrations; the database becomes empty |
+| `make migrate-create name=<name>` | Creates an empty pair of migration files with the next number |
+
 ### API specification
 
 The API specification [`backend/api/openapi.yaml`](backend/api/openapi.yaml) is checked with Redocly CLI (requires Node.js):
