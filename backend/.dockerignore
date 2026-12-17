@@ -1,0 +1,10 @@
+# Files that are not sent to Docker when the backend image is built (backend/Dockerfile).
+bin/
+tmp/
+*.test
+*.out
+coverage.*
+.env
+.env.*
+Dockerfile
+.dockerignore
