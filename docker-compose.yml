@@ -6,6 +6,24 @@
 
 name: serpinedu
 
+# Common part of the api and worker services: one image with both programs (backend/Dockerfile).
+x-backend: &backend
+  build: ./backend
+  image: serpinedu-backend
+  env_file: .env
+  environment:
+    # Addresses inside Docker instead of the localhost addresses from .env.
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    APP_PORT: "8080"
+    S3_ENDPOINT: http://storage:9000
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+  depends_on:
+    # The programs start after the migrations have been applied.
+    migrate:
+      condition: service_completed_successfully
+
 services:
   # Database. The data is kept in the postgres-data volume. The Debian-based image is used
   # because it has the language rules (locales) for sorting text correctly, for example
@@ -64,6 +82,37 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+
+  # API application (REST API, ADR-0008). Health check: http://localhost:8080/api/v1/health
+  api:
+    <<: *backend
+    command: ["api"]
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Worker: runs background jobs from the database (ADR-0006).
+  worker:
+    <<: *backend
+    command: ["worker"]
+
+  # Web application (Next.js). Requests to /api/v1 are forwarded to the api service (ADR-0009).
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://api:8080
+    image: serpinedu-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   postgres-data:
