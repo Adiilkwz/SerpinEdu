@@ -9,6 +9,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const apiUrl = process.env.API_URL ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
+  // The Docker image (frontend/Dockerfile) sets BUILD_STANDALONE=true and runs the minimal server
+  // from .next/standalone. Without it, `npm run build` and `npm run start` work as before.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   // Keep `next dev` from adding generated files to the project.
   agentRules: false,
   experimental: {
