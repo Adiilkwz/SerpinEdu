@@ -36,7 +36,7 @@ Container_Boundary(api, "API application (Go, cmd/api)") {
 
 Container(worker, "Worker", "Go, cmd/worker", "Runs background jobs: PDF certificates, emails")
 ContainerDb(db, "Database", "PostgreSQL", "All data; one schema, tables owned by modules; job table")
-ContainerDb(files, "Object storage", "MinIO (S3-compatible)", "Course covers, lesson attachments, PDF certificates")
+ContainerDb(files, "Object storage", "RustFS (S3-compatible)", "Course covers, lesson attachments, PDF certificates")
 
 Rel(user, web, "Uses", "HTTPS")
 Rel(user, video, "Plays videos in the embedded player", "HTTPS")

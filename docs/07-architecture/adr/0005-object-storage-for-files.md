@@ -1,6 +1,6 @@
 # ADR-0005: Store files in S3-compatible object storage (MinIO)
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0010](0010-rustfs-for-object-storage.md)
 - **Date:** 22.10.2026
 
 ## Context

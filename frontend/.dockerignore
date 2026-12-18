@@ -1,0 +1,12 @@
+# Files that are not sent to Docker when the web image is built (frontend/Dockerfile).
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.env
+.env.*
+Dockerfile
+.dockerignore

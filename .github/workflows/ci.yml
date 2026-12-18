@@ -1,5 +1,6 @@
 # Checks every pull request to main and every push to main (DIP-32, NFR-MNT-05).
-# Branch protection on main requires these checks to pass before merging.
+# Branch protection on main requires the Backend, Frontend and API contract checks to pass
+# before merging.
 name: CI
 
 on:
@@ -103,3 +104,66 @@ jobs:
       # warnings are shown in the log.
       - name: Lint openapi.yaml (Redocly CLI)
         run: npx --yes @redocly/cli@2 lint backend/api/openapi.yaml
+
+  compose:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Options of curl for the checks below: fail on an HTTP error, and retry while the
+      # services are still starting.
+      CURL: >-
+        curl --fail --silent --show-error --output /dev/null --max-time 10
+        --retry 30 --retry-delay 5 --retry-all-errors
+    steps:
+      - uses: actions/checkout@v6
+
+      # The same steps as in "Run locally with Docker Compose" in README.md (DIP-29, NFR-POR-01).
+      - name: Create .env from .env.example
+        run: cp .env.example .env
+
+      - name: Build and start all services
+        run: docker compose up --detach --build
+
+      # The api service starts only after the migrations have been applied, so the health
+      # check of the API passes only when the migrations went through.
+      - name: Check the API health endpoint
+        run: $CURL http://localhost:8080/api/v1/health
+
+      - name: Check that the migrations finished successfully
+        run: |
+          container="$(docker compose ps --all --quiet migrate)"
+          code="$(docker inspect --format '{{.State.ExitCode}}' "$container")"
+          if [ "$code" != "0" ]; then
+            echo "::error::The migrate service exited with code $code."
+            exit 1
+          fi
+
+      - name: Check the web application home page
+        run: $CURL --location http://localhost:3000/
+
+      - name: Check the Mailpit inbox and the object storage
+        run: |
+          $CURL http://localhost:8025/
+          $CURL http://localhost:9000/health
+
+      - name: Check that all long-running services are running
+        run: |
+          running="$(docker compose ps --services --status running)"
+          for service in postgres storage mailpit api worker web; do
+            if ! echo "$running" | grep --quiet --line-regexp "$service"; then
+              echo "::error::The $service service is not running."
+              exit 1
+            fi
+          done
+
+      # Shown also when a check fails, so the cause can be read in the job log.
+      - name: Show the services and their logs
+        if: always()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color
+
+      - name: Stop the services and remove their data
+        if: always()
+        run: docker compose down --volumes

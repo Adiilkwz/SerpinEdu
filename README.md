@@ -70,7 +70,7 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 | Frontend | React, Next.js, TypeScript | [Technology comparison](docs/05-technology-comparison/technology-comparison.md) |
 | Frontend–backend interaction | REST API described with OpenAPI | [Technology comparison](docs/05-technology-comparison/technology-comparison.md) |
 | Lesson videos | YouTube or Vimeo (embedded player) | [ADR-0004](docs/07-architecture/adr/0004-lesson-videos-on-youtube-or-vimeo.md) |
-| File storage | MinIO (S3-compatible) | [ADR-0005](docs/07-architecture/adr/0005-object-storage-for-files.md) |
+| File storage | RustFS (S3-compatible) | [ADR-0005](docs/07-architecture/adr/0005-object-storage-for-files.md), [ADR-0010](docs/07-architecture/adr/0010-rustfs-for-object-storage.md) |
 | Background jobs | Worker with a job table in PostgreSQL | [ADR-0006](docs/07-architecture/adr/0006-background-jobs-in-postgresql.md) |
 
 ## Links
@@ -112,7 +112,8 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 │   └── exports/             PNG exports
 ├── docs/                    project documentation (01–11) and pre-defense summaries
 ├── tests/                   end-to-end tests, load tests, test data
-├── .github/                 pull request template
+├── .github/                 pull request template and CI workflow
+├── docker-compose.yml       local environment (Docker Compose)
 ├── .env.example             configuration example with placeholder values
 └── CONTRIBUTING.md          contribution rules
 ```
@@ -123,7 +124,61 @@ Every work item is a YouTrack task (`DIP-<number>`). Each task is developed in i
 
 ## Setup, run and test
 
-Instructions to start the whole system with one command will be added together with Docker Compose.
+### Run locally with Docker Compose
+
+The whole system starts with one command ([`docker-compose.yml`](docker-compose.yml), NFR-POR-01, NFR-POR-02). Docker builds the API, the worker and the web application from the source code, so Go and Node.js are not needed for this.
+
+Requirements: Git and Docker with Docker Compose v2 (Docker Desktop on Windows and macOS).
+
+From the repository root:
+
+```
+cp .env.example .env
+docker compose up --build
+```
+
+In Windows PowerShell the first command is `Copy-Item .env.example .env`. The placeholder values of `.env.example` work for local development; `.env` is never committed. The first start downloads the images and builds the application, which takes several minutes.
+
+The services start in this order: PostgreSQL; `migrate`, which applies the migrations from `backend/migrations/` and exits; `api` and `worker`; `web` after the health check of the API passes.
+
+| Service | Address on this computer | What it is |
+|---|---|---|
+| `web` | http://localhost:3000 | Web application (Next.js) |
+| `api` | http://localhost:8080 (health check: http://localhost:8080/api/v1/health) | API application |
+| `worker` | — | Background jobs ([ADR-0006](docs/07-architecture/adr/0006-background-jobs-in-postgresql.md)) |
+| `postgres` | `localhost:5432` (`POSTGRES_PORT`) | PostgreSQL 18; the user, password and database are taken from `.env` |
+| `migrate` | — | Applies the migrations once and exits with code 0 |
+| `storage` | http://localhost:9000 (S3 API), http://localhost:9001 (console) | RustFS, S3-compatible object storage ([ADR-0010](docs/07-architecture/adr/0010-rustfs-for-object-storage.md)); the console login is `S3_ACCESS_KEY` and `S3_SECRET_KEY` |
+| `mailpit` | http://localhost:8025 (inbox), `localhost:1025` (SMTP) | Mailpit, which catches all outgoing email |
+
+The ports are published on all network interfaces of the computer, and `.env.example` contains placeholder passwords, so run the system only on a trusted network.
+
+| Command | What it does |
+|---|---|
+| `docker compose up --build` | Builds the images and starts all services; Ctrl+C stops them |
+| `docker compose up --build --detach` | The same in the background |
+| `docker compose ps --all` | Shows the services and their state; `migrate` shows `Exited (0)` |
+| `docker compose logs --follow api` | Shows the log of one service |
+| `docker compose exec postgres psql -U serpinedu -d serpinedu` | Opens `psql` in the database (the user and the database from `.env`) |
+| `docker compose down` | Stops and removes the containers; the data is kept |
+| `docker compose down --volumes` | Also deletes the data (database and files); the next start creates an empty database and applies the migrations again |
+
+`docker compose up` applies new migrations itself. To roll back the last migration without installing the migration tool, use the values of `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` from `.env`:
+
+```
+docker compose run --rm migrate -path=/migrations -database "postgres://serpinedu:change_me@postgres:5432/serpinedu?sslmode=disable" down 1
+```
+
+To work on one part of the system on this computer, start only the other services, for example:
+
+- web application: `docker compose up --build api worker storage mailpit`, then `npm run dev` in `frontend/` (see below); requests to `/api/v1` go to the API at http://localhost:8080;
+- backend: `docker compose up postgres migrate storage mailpit`, then `make run` and `make run-worker`; they connect to the database on `POSTGRES_PORT`.
+
+If a start fails:
+
+- `required variable ... is missing a value` or `env file ... not found`: `.env` is missing; copy `.env.example` to `.env`.
+- `port is already allocated` or `Only one usage of each socket address`: another program uses the port. For PostgreSQL, set another `POSTGRES_PORT` in `.env`, for example `5433`; for the other ports, stop the program that uses them.
+- After a change of `POSTGRES_USER`, `POSTGRES_PASSWORD` or `POSTGRES_DB` in `.env`, the existing database keeps the old values; run `docker compose down --volumes` to create it again.
 
 ### Web application (`frontend/`)
 
@@ -178,12 +233,13 @@ npx @redocly/cli lint backend/api/openapi.yaml
 
 ### Continuous integration
 
-Every pull request to `main` and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) in GitHub Actions. The results are shown in the pull request, and branch protection of `main` requires all three checks to pass before merging.
+Every pull request to `main` and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) in GitHub Actions. The results are shown in the pull request, and branch protection of `main` requires the Backend, Frontend and API contract checks to pass before merging.
 
 | Check | What it runs |
 |---|---|
 | Backend | `make lint` (gofmt, go vet), `make test`, `make build` |
 | Frontend | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run check:messages`, a check that `src/api/schema.d.ts` matches `openapi.yaml`, `npm run build` |
 | API contract | Redocly CLI lint of `backend/api/openapi.yaml` |
+| Docker Compose | Starts the whole system with `.env.example` as `.env` (`docker compose up --build`) and checks the API health endpoint, the migrations, the web home page, Mailpit, the object storage and that all services keep running |
 
-The same checks can be run locally before pushing: the backend targets from the repository root (`make lint test build`), the frontend commands in `frontend/`, and the Redocly command above. Without `make` (for example on Windows), the backend checks are `gofmt -l .`, `go vet ./...`, `go test ./...` and `go build ./...` in `backend/`.
+The same checks can be run locally before pushing: the backend targets from the repository root (`make lint test build`), the frontend commands in `frontend/`, the Redocly command above, and the steps of [Run locally with Docker Compose](#run-locally-with-docker-compose). Without `make` (for example on Windows), the backend checks are `gofmt -l .`, `go vet ./...`, `go test ./...` and `go build ./...` in `backend/`.
