@@ -70,7 +70,7 @@ The full scope is in section 7 of the [project proposal](docs/01-proposal/projec
 | Frontend | React, Next.js, TypeScript | [Technology comparison](docs/05-technology-comparison/technology-comparison.md) |
 | Frontend–backend interaction | REST API described with OpenAPI | [Technology comparison](docs/05-technology-comparison/technology-comparison.md) |
 | Lesson videos | YouTube or Vimeo (embedded player) | [ADR-0004](docs/07-architecture/adr/0004-lesson-videos-on-youtube-or-vimeo.md) |
-| File storage | MinIO (S3-compatible) | [ADR-0005](docs/07-architecture/adr/0005-object-storage-for-files.md) |
+| File storage | RustFS (S3-compatible) | [ADR-0005](docs/07-architecture/adr/0005-object-storage-for-files.md), [ADR-0010](docs/07-architecture/adr/0010-rustfs-for-object-storage.md) |
 | Background jobs | Worker with a job table in PostgreSQL | [ADR-0006](docs/07-architecture/adr/0006-background-jobs-in-postgresql.md) |
 
 ## Links

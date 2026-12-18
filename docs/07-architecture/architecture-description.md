@@ -117,7 +117,7 @@ Emails (FR-NOT-02) are sent in UC04, UC05, UC08 and UC26. Three requirements app
 | API application | Go (`backend/cmd/api`) | All business logic, organised in modules (section 6); REST API described in `backend/api/openapi.yaml` (NFR-MNT-02) | PostgreSQL, object storage |
 | Worker | Go (`backend/cmd/worker`) | Background jobs: PDF certificates and emails ([ADR-0006](adr/0006-background-jobs-in-postgresql.md)) | PostgreSQL, object storage, email service |
 | Database | PostgreSQL | All application data and the job table | — |
-| Object storage | MinIO (S3-compatible) | Course covers, lesson attachments, PDF certificates ([ADR-0005](adr/0005-object-storage-for-files.md)) | — |
+| Object storage | RustFS (S3-compatible) | Course covers, lesson attachments, PDF certificates ([ADR-0005](adr/0005-object-storage-for-files.md), [ADR-0010](adr/0010-rustfs-for-object-storage.md)) | — |
  
 The API application and the worker share the Go code in `backend/internal/`; they are two programs built from one code base. All containers are started locally with Docker Compose (NFR-POR-02).
  
@@ -305,18 +305,19 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
 | [0002](adr/0002-modular-monolith.md) | Modular monolith with Go, PostgreSQL, REST and Next.js | Accepted |
 | [0003](adr/0003-synchronous-learning-events.md) | Process learning events synchronously in one transaction | Accepted |
 | [0004](adr/0004-lesson-videos-on-youtube-or-vimeo.md) | Host lesson videos on YouTube or Vimeo | Accepted |
-| [0005](adr/0005-object-storage-for-files.md) | Store files in S3-compatible object storage (MinIO) | Accepted |
+| [0005](adr/0005-object-storage-for-files.md) | Store files in S3-compatible object storage (MinIO) | Superseded by 0010 |
 | [0006](adr/0006-background-jobs-in-postgresql.md) | Run background jobs from a PostgreSQL job table in a worker | Accepted |
 | [0007](adr/0007-notification-polling.md) | Update the notification counter by polling | Accepted |
 | [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Accepted |
 | [0009](adr/0009-refresh-token-in-httponly-cookie.md) | Keep the refresh token in an HttpOnly cookie | Proposed |
+| [0010](adr/0010-rustfs-for-object-storage.md) | Run RustFS as the S3-compatible object storage | Accepted |
  
 ## 11. Consistency with other documents
  
 | Document | Change made for this architecture |
 |---|---|
 | Functional requirements | FR-AUT-04 and FR-LRN-04 state that video lessons use a YouTube or Vimeo link and the embedded player (ADR-0004) |
-| `.env.example` | Removed `REDIS_*` (no Redis, ADR-0006) and `STRIPE_*` (payments are simulated, FR-PAY-01); `S3_*` kept for MinIO (ADR-0005) |
+| `.env.example` | Removed `REDIS_*` (no Redis, ADR-0006) and `STRIPE_*` (payments are simulated, FR-PAY-01); `S3_*` kept for the object storage (ADR-0005, ADR-0010) |
 | Risks (`docs/10-project-management/risks-and-dependencies.md`) | R11 "Video delivery approach not yet decided" is resolved by ADR-0004; the risk of shared video links (section 12) is to be added |
  
 ## 12. Risks and limitations
