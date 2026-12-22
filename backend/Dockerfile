@@ -3,7 +3,7 @@
 
 # --- Build ---
 # The Go version follows backend/go.mod, the same as in CI.
-FROM golang:1.25-alpine AS build
+FROM golang:1.27-alpine AS build
 WORKDIR /src
 
 # Dependencies are downloaded in a separate layer, so they are reused while go.mod and go.sum
