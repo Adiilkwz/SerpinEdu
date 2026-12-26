@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/course"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
@@ -51,6 +52,26 @@ func run(logger *slog.Logger) error {
 	catalogModule := catalog.New(pool, nil, logger)
 	router.HandleFunc(http.MethodGet, "/categories", catalogModule.ListCategoriesHandler())
 	router.HandleFunc(http.MethodGet, "/courses", catalogModule.ListCoursesHandler())
+
+	courseModule := course.New(course.Deps{
+		Pool:       pool,
+		Categories: catalogModule,
+		// The access token check comes with DIP-36; until then the author endpoints answer
+		// 401 unauthorized.
+		CurrentUser: func(*http.Request) (string, bool) { return "", false },
+		Logger:      logger,
+	})
+	authoring := courseModule.Authoring
+	router.HandleFunc(http.MethodPost, "/author/courses", authoring.CreateCourse)
+	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", authoring.GetCourse)
+	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", authoring.UpdateCourse)
+	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/modules", authoring.CreateModule)
+	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/structure", authoring.ReorderStructure)
+	router.HandleFunc(http.MethodPatch, "/author/modules/{module_id}", authoring.UpdateModule)
+	router.HandleFunc(http.MethodDelete, "/author/modules/{module_id}", authoring.DeleteModule)
+	router.HandleFunc(http.MethodPost, "/author/modules/{module_id}/lessons", authoring.CreateLesson)
+	router.HandleFunc(http.MethodPatch, "/author/lessons/{lesson_id}", authoring.UpdateLesson)
+	router.HandleFunc(http.MethodDelete, "/author/lessons/{lesson_id}", authoring.DeleteLesson)
 
 	return httpserver.NewServer(cfg.App.Port, router, logger).Run(ctx)
 }

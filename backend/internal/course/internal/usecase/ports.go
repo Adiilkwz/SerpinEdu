@@ -1,0 +1,56 @@
+// Package usecase contains the use cases of the course module for authors and the ports
+// they need (ADR-0008).
+package usecase
+
+import (
+	"context"
+
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
+)
+
+// Repository stores courses, modules and lessons (tables courses, course_modules, lessons).
+// Methods called inside WithinTx run in that transaction.
+type Repository interface {
+	// WithinTx runs fn in one transaction; an error from fn rolls it back.
+	WithinTx(ctx context.Context, fn func(ctx context.Context) error) error
+
+	// LockCourse returns the owner and the status of a course and locks the course row
+	// until the transaction ends, so changes of one course do not overlap.
+	LockCourse(ctx context.Context, courseID string) (domain.CourseHeader, error)
+	// CourseOfModule and CourseOfLesson return the course that contains the item.
+	CourseOfModule(ctx context.Context, moduleID string) (string, error)
+	CourseOfLesson(ctx context.Context, lessonID string) (string, error)
+
+	InsertCourse(ctx context.Context, authorID string, f domain.CourseFields) (string, error)
+	LoadCourse(ctx context.Context, courseID string) (domain.Course, error)
+	UpdateCourseFields(ctx context.Context, courseID string, f domain.CourseFields) error
+	// TouchCourse sets updated_at of the course to now.
+	TouchCourse(ctx context.Context, courseID string) error
+
+	InsertModule(ctx context.Context, courseID, title string) (domain.Module, error)
+	UpdateModuleTitle(ctx context.Context, moduleID, title string) (domain.Module, error)
+	DeleteModule(ctx context.Context, moduleID string) error
+
+	InsertLesson(ctx context.Context, moduleID string, l domain.Lesson) (domain.Lesson, error)
+	LoadLesson(ctx context.Context, lessonID string) (domain.Lesson, error)
+	UpdateLesson(ctx context.Context, lessonID string, l domain.Lesson) error
+	DeleteLesson(ctx context.Context, lessonID string) error
+
+	// SaveStructure stores the new order of modules and lessons.
+	SaveStructure(ctx context.Context, courseID string, s domain.Structure) error
+}
+
+// Categories looks up categories in the catalog module, which owns them.
+type Categories interface {
+	// CategoryID returns the ID of the category with the slug; ok is false if there is none.
+	CategoryID(ctx context.Context, slug string) (id string, ok bool, err error)
+	// CategorySlug returns the slug of the category with the ID.
+	CategorySlug(ctx context.Context, id string) (string, error)
+}
+
+// ModerationComments returns the comment of the latest moderation decision on a course
+// (AuthorCourse.moderation_comment), or "" if there is none. It is implemented by the
+// moderation module.
+type ModerationComments interface {
+	LatestComment(ctx context.Context, courseID string) (string, error)
+}
