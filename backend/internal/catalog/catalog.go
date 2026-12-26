@@ -4,6 +4,7 @@
 package catalog
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 
@@ -21,13 +22,25 @@ type CoverURLFunc = cataloghttp.CoverURLFunc
 // Module is the catalog module.
 type Module struct {
 	handler *cataloghttp.Handler
+	repo    *postgres.Repository
 }
 
 // New creates the catalog module. coverURL builds the cover addresses of the courses.
 func New(pool *pgxpool.Pool, coverURL CoverURLFunc, logger *slog.Logger) *Module {
 	repo := postgres.New(pool)
 	uc := usecase.New(repo, repo)
-	return &Module{handler: cataloghttp.NewHandler(uc, coverURL, logger)}
+	return &Module{handler: cataloghttp.NewHandler(uc, coverURL, logger), repo: repo}
+}
+
+// CategoryID returns the ID of the category with the slug; ok is false if there is none.
+// The course module uses it to store the category of a course.
+func (m *Module) CategoryID(ctx context.Context, slug string) (id string, ok bool, err error) {
+	return m.repo.CategoryID(ctx, slug)
+}
+
+// CategorySlug returns the slug of the category with the ID.
+func (m *Module) CategorySlug(ctx context.Context, id string) (string, error) {
+	return m.repo.CategorySlug(ctx, id)
 }
 
 // ListCategoriesHandler handles GET /categories (listCategories).

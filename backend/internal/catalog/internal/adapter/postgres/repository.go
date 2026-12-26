@@ -5,6 +5,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -39,6 +40,28 @@ func (r *Repository) ListCategories(ctx context.Context) ([]domain.Category, err
 		return nil, fmt.Errorf("read categories: %w", err)
 	}
 	return cats, nil
+}
+
+// CategoryID returns the ID of the category with the slug; ok is false if there is none.
+func (r *Repository) CategoryID(ctx context.Context, slug string) (string, bool, error) {
+	var id string
+	err := r.pool.QueryRow(ctx, `SELECT id FROM categories WHERE slug = $1`, slug).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("query category: %w", err)
+	}
+	return id, true, nil
+}
+
+// CategorySlug returns the slug of the category with the ID.
+func (r *Repository) CategorySlug(ctx context.Context, id string) (string, error) {
+	var slug string
+	if err := r.pool.QueryRow(ctx, `SELECT slug FROM categories WHERE id = $1`, id).Scan(&slug); err != nil {
+		return "", fmt.Errorf("query category %s: %w", id, err)
+	}
+	return slug, nil
 }
 
 // searchSQL finds published courses whose title or description contains the keywords
