@@ -18,14 +18,15 @@ type AuthorCourse struct {
 // (FR-AUT-02 – FR-AUT-04). The acting user is passed by the caller; the role check is done
 // by the router (NFR-SEC-03), the ownership check here.
 type Authoring struct {
+	tx         Transactor
 	repo       Repository
 	categories Categories
 	comments   ModerationComments // nil until the moderation module is connected
 }
 
 // NewAuthoring creates the use cases.
-func NewAuthoring(repo Repository, categories Categories, comments ModerationComments) *Authoring {
-	return &Authoring{repo: repo, categories: categories, comments: comments}
+func NewAuthoring(tx Transactor, repo Repository, categories Categories, comments ModerationComments) *Authoring {
+	return &Authoring{tx: tx, repo: repo, categories: categories, comments: comments}
 }
 
 // CourseInput holds the fields of a new course as they come from the request.
@@ -55,7 +56,7 @@ func (a *Authoring) CreateCourse(ctx context.Context, authorID string, in Course
 	}
 
 	var courseID string
-	err := a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	err := a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		var err error
 		courseID, err = a.repo.InsertCourse(ctx, authorID, f)
 		return err
@@ -83,7 +84,7 @@ func (a *Authoring) UpdateCourse(ctx context.Context, authorID, courseID string,
 	if change.Empty() {
 		return AuthorCourse{}, &domain.ValidationError{}
 	}
-	err := a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	err := a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		if err := a.lockForChange(ctx, authorID, courseID); err != nil {
 			return err
 		}
@@ -120,7 +121,7 @@ func (a *Authoring) AddModule(ctx context.Context, authorID, courseID, title str
 		return domain.Module{}, err
 	}
 	var m domain.Module
-	err := a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	err := a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		if err := a.lockForChange(ctx, authorID, courseID); err != nil {
 			return err
 		}
@@ -206,7 +207,7 @@ func (a *Authoring) DeleteLesson(ctx context.Context, authorID, lessonID string)
 
 // ReorderStructure sets the order of all modules and lessons of an own course (FR-AUT-03).
 func (a *Authoring) ReorderStructure(ctx context.Context, authorID, courseID string, s domain.Structure) (AuthorCourse, error) {
-	err := a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	err := a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		if err := a.lockForChange(ctx, authorID, courseID); err != nil {
 			return err
 		}
@@ -240,7 +241,7 @@ func (a *Authoring) lockForChange(ctx context.Context, authorID, courseID string
 // changeModule runs fn in a transaction after the checks of the module's course.
 func (a *Authoring) changeModule(ctx context.Context, authorID, moduleID string,
 	fn func(ctx context.Context, courseID string) error) error {
-	return a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	return a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		courseID, err := a.repo.CourseOfModule(ctx, moduleID)
 		if err != nil {
 			return err
@@ -257,7 +258,7 @@ func (a *Authoring) changeModule(ctx context.Context, authorID, moduleID string,
 
 // changeLesson runs fn in a transaction after the checks of the lesson's course.
 func (a *Authoring) changeLesson(ctx context.Context, authorID, lessonID string, fn func(ctx context.Context) error) error {
-	return a.repo.WithinTx(ctx, func(ctx context.Context) error {
+	return a.tx.WithinTx(ctx, func(ctx context.Context) error {
 		courseID, err := a.repo.CourseOfLesson(ctx, lessonID)
 		if err != nil {
 			return err

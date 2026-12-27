@@ -8,26 +8,14 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 )
 
-// conn is what the queries need from a pool or a transaction.
-type conn interface {
-	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
-	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
-	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-}
-
-type txKey struct{}
-
-// Repository stores courses, modules and lessons.
-//
-// The transaction is kept in the context, so the methods called inside WithinTx use it.
-// This is local to the module until the shared transaction port of platform/database
-// (DIP-36) is merged; then WithinTx and conn are replaced by it.
+// Repository stores courses, modules and lessons. Every method runs in the transaction
+// of the context, if there is one (database.Conn, ADR-0008 rule 4).
 type Repository struct {
 	pool *pgxpool.Pool
 }
@@ -37,21 +25,8 @@ func New(pool *pgxpool.Pool) *Repository {
 	return &Repository{pool: pool}
 }
 
-func (r *Repository) conn(ctx context.Context) conn {
-	if tx, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
-		return tx
-	}
-	return r.pool
-}
-
-// WithinTx runs fn in a transaction. A nested call joins the outer transaction.
-func (r *Repository) WithinTx(ctx context.Context, fn func(ctx context.Context) error) error {
-	if _, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
-		return fn(ctx)
-	}
-	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		return fn(context.WithValue(ctx, txKey{}, tx))
-	})
+func (r *Repository) conn(ctx context.Context) database.DB {
+	return database.Conn(ctx, r.pool)
 }
 
 // notFound turns "no rows" into domain.ErrNotFound.

@@ -25,9 +25,13 @@ type CurrentUserFunc = coursehttp.CurrentUserFunc
 // CoverURLFunc returns the browser address of a cover image.
 type CoverURLFunc = coursehttp.CoverURLFunc
 
+// Transactor runs work of several modules in one transaction (database.Transactor).
+type Transactor = usecase.Transactor
+
 // Deps are what the course module needs from the composition root (cmd/api).
 type Deps struct {
 	Pool        *pgxpool.Pool
+	Tx          Transactor
 	Categories  Categories
 	Comments    ModerationComments // may be nil
 	CurrentUser CurrentUserFunc
@@ -44,6 +48,6 @@ type Module struct {
 // New creates the course module.
 func New(d Deps) *Module {
 	repo := postgres.New(d.Pool)
-	uc := usecase.NewAuthoring(repo, d.Categories, d.Comments)
+	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
 	return &Module{Authoring: coursehttp.NewHandler(uc, d.CurrentUser, d.CoverURL, d.Logger)}
 }

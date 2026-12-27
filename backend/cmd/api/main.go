@@ -55,6 +55,7 @@ func run(logger *slog.Logger) error {
 
 	courseModule := course.New(course.Deps{
 		Pool:       pool,
+		Tx:         database.NewTransactor(pool),
 		Categories: catalogModule,
 		// The access token check comes with DIP-36; until then the author endpoints answer
 		// 401 unauthorized.

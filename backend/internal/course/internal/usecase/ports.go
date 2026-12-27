@@ -8,12 +8,15 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
 )
 
-// Repository stores courses, modules and lessons (tables courses, course_modules, lessons).
-// Methods called inside WithinTx run in that transaction.
-type Repository interface {
-	// WithinTx runs fn in one transaction; an error from fn rolls it back.
+// Transactor runs work in one transaction (platform/database, ADR-0008 rule 4); an error
+// from fn rolls it back.
+type Transactor interface {
 	WithinTx(ctx context.Context, fn func(ctx context.Context) error) error
+}
 
+// Repository stores courses, modules and lessons (tables courses, course_modules, lessons).
+// Methods called inside Transactor.WithinTx run in that transaction.
+type Repository interface {
 	// LockCourse returns the owner and the status of a course and locks the course row
 	// until the transaction ends, so changes of one course do not overlap.
 	LockCourse(ctx context.Context, courseID string) (domain.CourseHeader, error)
