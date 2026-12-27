@@ -289,3 +289,21 @@ func (r *Repository) SaveStructure(ctx context.Context, courseID string, s domai
 	}
 	return nil
 }
+
+// SetCover stores the new cover key of a course and returns the previous one. The caller
+// holds the lock of the course row.
+func (r *Repository) SetCover(ctx context.Context, courseID, key string) (string, error) {
+	var previous *string
+	c := r.conn(ctx)
+	if err := c.QueryRow(ctx, `SELECT cover_object_key FROM courses WHERE id = $1`, courseID).Scan(&previous); err != nil {
+		return "", notFound(err)
+	}
+	if _, err := c.Exec(ctx,
+		`UPDATE courses SET cover_object_key = $2, updated_at = now() WHERE id = $1`, courseID, key); err != nil {
+		return "", fmt.Errorf("set cover: %w", err)
+	}
+	if previous == nil {
+		return "", nil
+	}
+	return *previous, nil
+}

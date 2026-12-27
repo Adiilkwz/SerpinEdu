@@ -1,6 +1,6 @@
 # ADR-0009: Keep the refresh token in an HttpOnly cookie
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 08.12.2026
 
 ## Context

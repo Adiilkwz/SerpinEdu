@@ -4,6 +4,7 @@ package usecase
 
 import (
 	"context"
+	"io"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
 )
@@ -56,4 +57,17 @@ type Categories interface {
 // moderation module.
 type ModerationComments interface {
 	LatestComment(ctx context.Context, courseID string) (string, error)
+}
+
+// FileStorage keeps files in the object storage (platform/storage).
+type FileStorage interface {
+	Put(ctx context.Context, key, contentType string, body io.Reader, size int64) error
+	Delete(ctx context.Context, key string) error
+}
+
+// CoverRepository stores the object key of a course cover.
+type CoverRepository interface {
+	// SetCover stores the new cover key of a course and returns the previous one ("" if
+	// there was none).
+	SetCover(ctx context.Context, courseID, key string) (previous string, err error)
 }

@@ -28,6 +28,9 @@ type CoverURLFunc = coursehttp.CoverURLFunc
 // Transactor runs work of several modules in one transaction (database.Transactor).
 type Transactor = usecase.Transactor
 
+// FileStorage keeps files in the object storage (platform/storage).
+type FileStorage = usecase.FileStorage
+
 // Deps are what the course module needs from the composition root (cmd/api).
 type Deps struct {
 	Pool        *pgxpool.Pool
@@ -35,6 +38,7 @@ type Deps struct {
 	Categories  Categories
 	Comments    ModerationComments // may be nil
 	CurrentUser CurrentUserFunc
+	Files       FileStorage
 	CoverURL    CoverURLFunc // may be nil
 	Logger      *slog.Logger
 }
@@ -49,5 +53,6 @@ type Module struct {
 func New(d Deps) *Module {
 	repo := postgres.New(d.Pool)
 	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
-	return &Module{Authoring: coursehttp.NewHandler(uc, d.CurrentUser, d.CoverURL, d.Logger)}
+	covers := usecase.NewCovers(d.Tx, repo, repo, d.Files, d.Logger)
+	return &Module{Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger)}
 }

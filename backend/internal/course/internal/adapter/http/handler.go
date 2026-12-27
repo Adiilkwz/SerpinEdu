@@ -24,6 +24,8 @@ const (
 	codeUnauthorized      = "unauthorized"
 	codeForbidden         = "forbidden"
 	codeCourseNotEditable = "course_not_editable"
+	codeFileTooLarge      = "file_too_large"
+	codeUnsupportedMedia  = "unsupported_media_type"
 )
 
 // maxBodyBytes limits a JSON request; the longest field, the text of a lesson, is at most
@@ -52,17 +54,24 @@ type UseCases interface {
 	ReorderStructure(ctx context.Context, authorID, courseID string, s domain.Structure) (usecase.AuthorCourse, error)
 }
 
+// CoverUseCase uploads cover images.
+type CoverUseCase interface {
+	Upload(ctx context.Context, authorID, courseID string, data []byte) (string, error)
+}
+
 // Handler serves the endpoints of the course builder.
 type Handler struct {
 	uc          UseCases
+	covers      CoverUseCase
 	currentUser CurrentUserFunc
 	coverURL    CoverURLFunc
 	logger      *slog.Logger
 }
 
 // NewHandler creates the handlers.
-func NewHandler(uc UseCases, currentUser CurrentUserFunc, coverURL CoverURLFunc, logger *slog.Logger) *Handler {
-	return &Handler{uc: uc, currentUser: currentUser, coverURL: coverURL, logger: logger}
+func NewHandler(uc UseCases, covers CoverUseCase, currentUser CurrentUserFunc, coverURL CoverURLFunc,
+	logger *slog.Logger) *Handler {
+	return &Handler{uc: uc, covers: covers, currentUser: currentUser, coverURL: coverURL, logger: logger}
 }
 
 // uuidPattern matches the IDs in paths. A malformed ID cannot belong to any course, so it
@@ -345,6 +354,15 @@ func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 		httpserver.WriteError(w, http.StatusNotFound, httpserver.CodeNotFound, "The requested resource was not found.")
 	case errors.Is(err, domain.ErrForbidden):
 		httpserver.WriteError(w, http.StatusForbidden, codeForbidden, "You do not have permission to perform this action.")
+	case errors.Is(err, domain.ErrCoverFileMissing):
+		httpserver.WriteError(w, http.StatusBadRequest, codeValidationError, "The request contains invalid fields.",
+			httpserver.FieldError{Field: "file", Code: domain.CodeRequired})
+	case errors.Is(err, domain.ErrFileTooLarge):
+		httpserver.WriteError(w, http.StatusRequestEntityTooLarge, codeFileTooLarge,
+			"The cover image must not be larger than 5 MB.")
+	case errors.Is(err, domain.ErrUnsupportedMedia):
+		httpserver.WriteError(w, http.StatusUnsupportedMediaType, codeUnsupportedMedia,
+			"The cover image must be a JPEG or PNG file.")
 	case errors.Is(err, domain.ErrNotEditable):
 		httpserver.WriteError(w, http.StatusConflict, codeCourseNotEditable,
 			"The course is pending review or published and cannot be changed.")

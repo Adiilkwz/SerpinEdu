@@ -23,6 +23,9 @@ x-backend: &backend
     # The programs start after the migrations have been applied.
     migrate:
       condition: service_completed_successfully
+    # The API creates the bucket at start-up and waits while the storage is starting.
+    storage:
+      condition: service_started
 
 services:
   # Database. The data is kept in the postgres-data volume. The Debian-based image is used

@@ -17,10 +17,11 @@ const (
 )
 
 // Config holds the settings that are used by the programs now. Variables of later
-// modules (JWT, S3, SMTP) are added here by the tasks that use them.
+// modules (JWT, SMTP) are added here by the tasks that use them.
 type Config struct {
 	App      App
 	Postgres Postgres
+	S3       S3
 }
 
 // App holds the settings of the application itself.
@@ -36,6 +37,20 @@ type Postgres struct {
 	DB       string
 	User     string
 	Password string
+}
+
+// S3 holds the settings of the object storage (ADR-0005, ADR-0010).
+type S3 struct {
+	// Endpoint is the address the programs use, for example http://storage:9000 inside Docker.
+	Endpoint string
+	// PublicURL is the address the browser uses for the same storage, for example
+	// http://localhost:9000; public files such as covers are linked with it (ADR-0011).
+	PublicURL string
+	AccessKey string
+	SecretKey string
+	Bucket    string
+	// Region is required by the S3 API; a single local server accepts any value.
+	Region string
 }
 
 // Load reads the configuration from the environment.
@@ -60,7 +75,17 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 			User:     r.required("POSTGRES_USER"),
 			Password: r.required("POSTGRES_PASSWORD"),
 		},
+		S3: S3{
+			Endpoint:  r.required("S3_ENDPOINT"),
+			AccessKey: r.required("S3_ACCESS_KEY"),
+			SecretKey: r.required("S3_SECRET_KEY"),
+			Bucket:    r.required("S3_BUCKET"),
+			Region:    r.stringOr("S3_REGION", "us-east-1"),
+		},
 	}
+	// Without S3_PUBLIC_URL the browser uses the same address as the programs, which is
+	// right when the API runs on this computer (make run).
+	cfg.S3.PublicURL = r.stringOr("S3_PUBLIC_URL", cfg.S3.Endpoint)
 
 	switch cfg.App.Env {
 	case EnvDevelopment, EnvProduction, EnvTest:
