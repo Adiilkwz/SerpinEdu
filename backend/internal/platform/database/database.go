@@ -1,5 +1,6 @@
-// Package database opens the PostgreSQL connection pool shared by all modules.
-// Transactions across modules (ADR-0003) and the migrations are added by later tasks.
+// Package database opens the PostgreSQL connection pool shared by all modules and runs
+// work of several modules in one transaction (tx.go, ADR-0003). The schema is created by
+// the migrations in backend/migrations.
 package database
 
 import (

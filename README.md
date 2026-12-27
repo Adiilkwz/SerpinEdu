@@ -223,6 +223,18 @@ The commands are run from the repository root and use the `POSTGRES_*` variables
 | `make migrate-down-all` | Rolls back all migrations; the database becomes empty |
 | `make migrate-create name=<name>` | Creates an empty pair of migration files with the next number |
 
+### Backend tests
+
+`make test` from the repository root (or `go test ./...` in `backend/`) runs all backend tests. Tests that need PostgreSQL (transactions, repositories, API tests with `httptest`) run only when the variable `TEST_DATABASE_URL` is set; otherwise they are skipped. Each of these tests creates its own empty database, applies all migrations from `backend/migrations/` and drops the database at the end, so the tests never touch the data of Docker Compose.
+
+To run them on this computer:
+
+1. Start PostgreSQL: `docker compose up --detach postgres`.
+2. In `.env`, set `TEST_DATABASE_URL` to the maintenance database `postgres` with the user and the password of `.env`, for example `postgres://serpinedu:change_me@localhost:5432/postgres?sslmode=disable` (use your `POSTGRES_PORT` if you changed it).
+3. Run `make test`. Without `make`, set the variable in the terminal and run `go test ./...` in `backend/`; in PowerShell: `$env:TEST_DATABASE_URL = "postgres://..."`.
+
+In CI the Backend check starts its own PostgreSQL 18, and a missing `TEST_DATABASE_URL` fails the tests there, so they are never skipped.
+
 ### API specification
 
 The API specification [`backend/api/openapi.yaml`](backend/api/openapi.yaml) is checked with Redocly CLI (requires Node.js):
@@ -237,9 +249,9 @@ Every pull request to `main` and every push to `main` runs [`.github/workflows/c
 
 | Check | What it runs |
 |---|---|
-| Backend | `make lint` (gofmt, go vet), `make test`, `make build` |
+| Backend | `make lint` (gofmt, go vet), `make test` with PostgreSQL 18 for the tests that need a database, `make build` |
 | Frontend | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run check:messages`, a check that `src/api/schema.d.ts` matches `openapi.yaml`, `npm run build` |
 | API contract | Redocly CLI lint of `backend/api/openapi.yaml` |
 | Docker Compose | Starts the whole system with `.env.example` as `.env` (`docker compose up --build`) and checks the API health endpoint, the migrations, the web home page, Mailpit, the object storage and that all services keep running |
 
-The same checks can be run locally before pushing: the backend targets from the repository root (`make lint test build`), the frontend commands in `frontend/`, the Redocly command above, and the steps of [Run locally with Docker Compose](#run-locally-with-docker-compose). Without `make` (for example on Windows), the backend checks are `gofmt -l .`, `go vet ./...`, `go test ./...` and `go build ./...` in `backend/`.
+The same checks can be run locally before pushing: the backend targets from the repository root (`make lint test build`; for the tests with PostgreSQL see [Backend tests](#backend-tests)), the frontend commands in `frontend/`, the Redocly command above, and the steps of [Run locally with Docker Compose](#run-locally-with-docker-compose). Without `make` (for example on Windows), the backend checks are `gofmt -l .`, `go vet ./...`, `go test ./...` and `go build ./...` in `backend/`.
