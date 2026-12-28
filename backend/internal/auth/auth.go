@@ -3,6 +3,7 @@ package auth
 import (
 	"time"
 
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/password"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/token"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
@@ -23,4 +24,9 @@ func (m *Module) Authenticate(accessToken string) (httpserver.Principal, error) 
 		return httpserver.Principal{}, err
 	}
 	return httpserver.Principal{UserID: a.UserID, Role: a.Role}, nil
+}
+
+// HashPassword returns the hash stored in users.password_hash. Seed data uses it too.
+func HashPassword(plain string) string {
+	return password.Argon2id{}.Hash(plain)
 }
