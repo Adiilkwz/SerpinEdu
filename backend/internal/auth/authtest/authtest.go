@@ -8,9 +8,9 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 )
 
-// Config returns settings of the access tokens for tests.
+// Config returns settings of the tokens for tests.
 func Config() config.JWT {
-	return config.JWT{Secret: "a-test-secret-of-32-characters!!", AccessTTL: 15 * time.Minute}
+	return config.JWT{Secret: "a-test-secret-of-32-characters!!", AccessTTL: 15 * time.Minute, RefreshTTL: 30 * 24 * time.Hour}
 }
 
 func Bearer(t testing.TB, cfg config.JWT, userID, role string) string {

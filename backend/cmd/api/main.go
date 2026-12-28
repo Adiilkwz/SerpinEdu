@@ -50,10 +50,24 @@ func run(logger *slog.Logger) error {
 }
 
 func newRouter(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) *httpserver.Router {
-	router := httpserver.NewRouter(auth.New(cfg.JWT))
+	users := user.New(pool, logger)
+	sessions := auth.New(auth.Deps{
+		JWT:          cfg.JWT,
+		DB:           pool,
+		Tx:           database.NewTransactor(pool),
+		Users:        users,
+		SecureCookie: cfg.App.Env == config.EnvProduction,
+		Logger:       logger,
+	})
+
+	router := httpserver.NewRouter(sessions)
 	router.HandleFunc(http.MethodGet, "/health", httpserver.Public(), httpserver.HealthHandler(pool, logger))
 
-	users := user.New(pool, logger)
+	// Refresh and logout check the refresh token cookie themselves.
+	router.HandleFunc(http.MethodPost, "/auth/login", httpserver.Public(), sessions.LogInHandler())
+	router.HandleFunc(http.MethodPost, "/auth/refresh", httpserver.Public(), sessions.RefreshHandler())
+	router.HandleFunc(http.MethodPost, "/auth/logout", httpserver.Public(), sessions.LogOutHandler())
+
 	router.HandleFunc(http.MethodGet, "/me",
 		httpserver.Roles(user.RoleStudent, user.RoleAuthor, user.RoleAdministrator), users.CurrentUserHandler())
 
