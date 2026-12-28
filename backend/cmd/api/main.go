@@ -11,9 +11,13 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/user"
 )
 
 func main() {
@@ -42,8 +46,16 @@ func run(logger *slog.Logger) error {
 	defer pool.Close()
 	logger.Info("connected to the database", "host", cfg.Postgres.Host, "db", cfg.Postgres.DB)
 
-	router := httpserver.NewRouter(nil)
+	return httpserver.NewServer(cfg.App.Port, newRouter(cfg, pool, logger), logger).Run(ctx)
+}
+
+func newRouter(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) *httpserver.Router {
+	router := httpserver.NewRouter(auth.New(cfg.JWT))
 	router.HandleFunc(http.MethodGet, "/health", httpserver.Public(), httpserver.HealthHandler(pool, logger))
 
-	return httpserver.NewServer(cfg.App.Port, router, logger).Run(ctx)
+	users := user.New(pool, logger)
+	router.HandleFunc(http.MethodGet, "/me",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor, user.RoleAdministrator), users.CurrentUserHandler())
+
+	return router
 }

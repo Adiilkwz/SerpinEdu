@@ -3,6 +3,7 @@ package user_test
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"maps"
 	"testing"
 
@@ -32,7 +33,7 @@ func insertUser(t *testing.T, db database.DB, name, email, role string, confirme
 func newModule(t *testing.T) (*user.Module, *pgxpool.Pool) {
 	t.Helper()
 	pool := databasetest.New(t)
-	return user.New(pool), pool
+	return user.New(pool, slog.New(slog.DiscardHandler)), pool
 }
 
 func TestByIDReturnsAccount(t *testing.T) {
