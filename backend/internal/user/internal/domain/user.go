@@ -20,3 +20,10 @@ type User struct {
 	InterfaceLanguage string
 	TimeZone          string
 }
+
+// Credentials are kept apart from User, so the password hash cannot get into a response.
+type Credentials struct {
+	UserID       string
+	Role         string
+	PasswordHash string
+}

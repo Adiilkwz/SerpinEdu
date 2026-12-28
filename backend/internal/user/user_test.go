@@ -119,3 +119,20 @@ func TestByIDSeesUserOfCurrentTransaction(t *testing.T) {
 		t.Errorf("ByID in the transaction: %v", err)
 	}
 }
+
+func TestCredentialsByEmailIgnoresLetterCase(t *testing.T) {
+	m, pool := newModule(t)
+	ctx := context.Background()
+	id := insertUser(t, pool, "Test Author", "Author@Example.com", user.RoleAuthor, true)
+
+	got, err := m.CredentialsByEmail(ctx, "author@example.COM")
+	if err != nil {
+		t.Fatalf("CredentialsByEmail: %v", err)
+	}
+	if want := (user.Credentials{UserID: id, Role: "author", PasswordHash: "not-a-real-hash"}); got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+	if _, err := m.CredentialsByEmail(ctx, "nobody@example.com"); !errors.Is(err, user.ErrNotFound) {
+		t.Errorf("unknown email: %v, want ErrNotFound", err)
+	}
+}
