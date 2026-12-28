@@ -19,8 +19,8 @@ func (f fakePinger) Ping(context.Context) error {
 }
 
 func healthRouter(db Pinger) *Router {
-	router := NewRouter()
-	router.HandleFunc(http.MethodGet, "/health", HealthHandler(db, discardLogger))
+	router := NewRouter(nil)
+	router.HandleFunc(http.MethodGet, "/health", Public(), HealthHandler(db, discardLogger))
 	return router
 }
 

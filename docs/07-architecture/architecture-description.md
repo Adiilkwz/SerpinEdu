@@ -286,7 +286,7 @@ Requirements: FR-CAT-06, FR-LRN-03, FR-LRN-04.
 | Concern | Approach | Requirements |
 |---|---|---|
 | Authentication | Access token (JWT) for 15 minutes and refresh token for 30 days; the refresh token is kept in an HttpOnly cookie ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)); passwords hashed with bcrypt or Argon2 | NFR-SEC-01, NFR-SEC-02 |
-| Authorisation | Role check for every endpoint in the HTTP server: 401 without a token, 403 with an insufficient role | FR-ACC-05, NFR-SEC-03 |
+| Authorisation | Every route declares who may call it; the HTTP server checks this before the handler: 401 without a valid token, 403 with an insufficient role (section 9.1) | FR-ACC-05, NFR-SEC-03 |
 | Input and output | Parameterised SQL; user text escaped when displayed | NFR-SEC-04 |
 | Configuration and secrets | Environment variables; `.env.example` contains only placeholders | NFR-SEC-06 |
 | Time zones | UTC in the database; student time zone for streaks; platform time zone for the weekly leaderboard | NFR-REL-03, FR-GAM-04, FR-GAM-10 |
@@ -295,6 +295,26 @@ Requirements: FR-CAT-06, FR-LRN-03, FR-LRN-04.
 | Files | Uploaded through the API; attachments and certificates are downloaded through temporary links after an access check | FR-AUT-02, FR-LRN-09 |
 | API contract | Every endpoint is described in `backend/api/openapi.yaml` | NFR-MNT-02 |
  
+### 9.1 Access tokens and access to routes
+
+**Access token.** A JWT signed with HMAC-SHA-256 (HS256) and the key `JWT_SECRET`. It contains the user ID (`sub`), the role (`role`), the time of issue (`iat`) and the end of the lifetime (`exp`). It contains no personal data such as the email, because a JWT is signed but not encrypted.
+
+| Decision | Reason | Alternatives | Limitation |
+|---|---|---|---|
+| HS256 with one shared key | The same API application issues and checks the tokens, so the key does not have to be shared with anyone | RS256 or ES256 with a key pair: useful when other services check the tokens, which the modular monolith (ADR-0002) does not need | Anyone who knows the key can act as any user. The key has at least 32 characters, and the example value is refused in production |
+| The role is in the token | The role check needs no database query on every request | Reading the role from the database on every request: a change works at once, but every request costs one more query | A changed role takes effect with the next token, after at most 15 minutes (NFR-SEC-02). For the same reason a logout does not cancel an access token that has already been issued |
+| The library `golang-jwt/jwt` | A widely used library; it checks the signature, the algorithm and the lifetime. The API accepts only HS256, so a token that names another algorithm or `none` is refused | Own implementation on the standard library: no dependency, but mistakes in the checks are a security risk | An external dependency that has to be kept up to date |
+
+**Access to routes.** A route is registered together with its access, which follows the fields `security` and `x-roles` of the operation in [`openapi.yaml`](../../backend/api/openapi.yaml):
+
+| Access in the code | `security` in the contract | Behaviour |
+|---|---|---|
+| `Public()` | `[]` | The token is not read |
+| `OptionalUser()` | `[{}, bearerAuth]` | Without a token the caller is a guest; an invalid token gets 401 |
+| `Roles(...)` | `[bearerAuth]` | 401 without a valid token, 403 if the role is not in the list |
+
+A route without a declared access does not compile, and an empty declaration stops the API when it starts, so an endpoint cannot be left open by mistake. The router passes the user ID and the role to the handlers in the request context. The router belongs to `platform/httpserver` and does not know the modules: it checks tokens through an interface that the `auth` module implements.
+
 ## 10. Architecture decisions
  
 Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/).

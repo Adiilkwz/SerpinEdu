@@ -8,8 +8,8 @@ import (
 )
 
 func newTestRouter() *Router {
-	router := NewRouter()
-	router.HandleFunc(http.MethodGet, "/ping", func(w http.ResponseWriter, _ *http.Request) {
+	router := NewRouter(nil)
+	router.HandleFunc(http.MethodGet, "/ping", Public(), func(w http.ResponseWriter, _ *http.Request) {
 		WriteJSON(w, http.StatusOK, map[string]string{"answer": "pong"})
 	})
 	return router
