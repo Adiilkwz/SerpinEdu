@@ -26,6 +26,8 @@ const (
 	exampleJWTSecret = "change_me_to_a_long_random_string"
 	// maxAccessTTL is the lifetime of an access token required by NFR-SEC-02.
 	maxAccessTTL = 15 * time.Minute
+	// maxRefreshTTL is the lifetime of a refresh token required by NFR-SEC-02.
+	maxRefreshTTL = 30 * 24 * time.Hour
 )
 
 // Config holds the settings that are used by the programs now. Variables of later
@@ -51,12 +53,14 @@ type Postgres struct {
 	Password string
 }
 
-// JWT holds the settings of the access tokens (NFR-SEC-02).
+// JWT holds the settings of the access and refresh tokens (NFR-SEC-02).
 type JWT struct {
 	// Secret signs the tokens. Anyone who knows it can act as any user.
 	Secret string
 	// AccessTTL is the lifetime of an access token.
 	AccessTTL time.Duration
+	// RefreshTTL is the lifetime of a refresh token.
+	RefreshTTL time.Duration
 }
 
 // Load reads the configuration from the environment.
@@ -82,8 +86,9 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 			Password: r.required("POSTGRES_PASSWORD"),
 		},
 		JWT: JWT{
-			Secret:    r.required("JWT_SECRET"),
-			AccessTTL: r.durationOr("JWT_ACCESS_TTL", maxAccessTTL),
+			Secret:     r.required("JWT_SECRET"),
+			AccessTTL:  r.durationOr("JWT_ACCESS_TTL", maxAccessTTL),
+			RefreshTTL: r.durationOr("JWT_REFRESH_TTL", maxRefreshTTL),
 		},
 	}
 
@@ -102,6 +107,9 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 	}
 	if cfg.JWT.AccessTTL > maxAccessTTL {
 		r.errs = append(r.errs, fmt.Errorf("JWT_ACCESS_TTL: must be at most %s (NFR-SEC-02)", maxAccessTTL))
+	}
+	if cfg.JWT.RefreshTTL > maxRefreshTTL {
+		r.errs = append(r.errs, fmt.Errorf("JWT_REFRESH_TTL: must be at most %s (NFR-SEC-02)", maxRefreshTTL))
 	}
 
 	if err := errors.Join(r.errs...); err != nil {
