@@ -22,6 +22,8 @@ var ErrNotFound = domain.ErrNotFound
 
 type User = domain.User
 
+type Credentials = domain.Credentials
+
 // Module is the user module.
 type Module struct {
 	users   *usecase.Users
@@ -40,6 +42,11 @@ func (m *Module) ByID(ctx context.Context, id string) (User, error) {
 
 func (m *Module) NamesByID(ctx context.Context, ids []string) (map[string]string, error) {
 	return m.users.NamesByID(ctx, ids)
+}
+
+// CredentialsByEmail is only for the auth module. The letter case of the email is ignored.
+func (m *Module) CredentialsByEmail(ctx context.Context, email string) (Credentials, error) {
+	return m.users.CredentialsByEmail(ctx, email)
 }
 
 func (m *Module) CurrentUserHandler() http.HandlerFunc {

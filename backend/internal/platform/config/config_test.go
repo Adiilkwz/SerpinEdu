@@ -27,6 +27,7 @@ func validEnv() map[string]string {
 		"POSTGRES_PASSWORD": "change_me",
 		"JWT_SECRET":        testJWTSecret,
 		"JWT_ACCESS_TTL":    "10m",
+		"JWT_REFRESH_TTL":   "24h",
 	}
 }
 
@@ -38,7 +39,7 @@ func TestLoadReadsAllVariables(t *testing.T) {
 	want := Config{
 		App:      App{Env: "development", Port: 8080},
 		Postgres: Postgres{Host: "localhost", Port: 5432, DB: "serpinedu", User: "serpinedu", Password: "change_me"},
-		JWT:      JWT{Secret: testJWTSecret, AccessTTL: 10 * time.Minute},
+		JWT:      JWT{Secret: testJWTSecret, AccessTTL: 10 * time.Minute, RefreshTTL: 24 * time.Hour},
 	}
 	if cfg != want {
 		t.Errorf("got %+v, want %+v", cfg, want)
@@ -51,13 +52,14 @@ func TestLoadUsesDefaults(t *testing.T) {
 	delete(env, "APP_PORT")
 	delete(env, "POSTGRES_PORT")
 	delete(env, "JWT_ACCESS_TTL")
+	delete(env, "JWT_REFRESH_TTL")
 
 	cfg, err := load(lookupFrom(env))
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
 	if cfg.App.Env != EnvDevelopment || cfg.App.Port != 8080 || cfg.Postgres.Port != 5432 ||
-		cfg.JWT.AccessTTL != 15*time.Minute {
+		cfg.JWT.AccessTTL != 15*time.Minute || cfg.JWT.RefreshTTL != 720*time.Hour {
 		t.Errorf("defaults not applied: %+v", cfg)
 	}
 }
@@ -89,6 +91,8 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 		{"JWT_ACCESS_TTL", "0s"},
 		{"JWT_ACCESS_TTL", "-5m"},
 		{"JWT_ACCESS_TTL", "16m"},
+		{"JWT_REFRESH_TTL", "30d"},
+		{"JWT_REFRESH_TTL", "721h"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.key+"="+tt.value, func(t *testing.T) {

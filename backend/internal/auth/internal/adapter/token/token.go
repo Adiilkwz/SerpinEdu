@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/domain"
 )
 
 var signingMethod = jwt.SigningMethodHS256
@@ -15,10 +17,7 @@ type claims struct {
 	Role string `json:"role"`
 }
 
-type Access struct {
-	UserID string
-	Role   string
-}
+type Access = domain.Account
 
 // Manager issues and checks access tokens.
 type Manager struct {
