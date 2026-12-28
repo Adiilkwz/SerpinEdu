@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 )
 
 // Environments accepted in APP_ENV.
@@ -16,11 +17,23 @@ const (
 	EnvTest        = "test"
 )
 
+const (
+	// minJWTSecretLength is the length of a SHA-256 hash in bytes. RFC 7518, section 3.2,
+	// requires a key of at least this size for HS256.
+	minJWTSecretLength = 32
+	// exampleJWTSecret is the placeholder from .env.example. It is public, so anyone could
+	// sign tokens with it; it is refused in production.
+	exampleJWTSecret = "change_me_to_a_long_random_string"
+	// maxAccessTTL is the lifetime of an access token required by NFR-SEC-02.
+	maxAccessTTL = 15 * time.Minute
+)
+
 // Config holds the settings that are used by the programs now. Variables of later
-// modules (JWT, S3, SMTP) are added here by the tasks that use them.
+// modules (S3, SMTP) are added here by the tasks that use them.
 type Config struct {
 	App      App
 	Postgres Postgres
+	JWT      JWT
 }
 
 // App holds the settings of the application itself.
@@ -36,6 +49,14 @@ type Postgres struct {
 	DB       string
 	User     string
 	Password string
+}
+
+// JWT holds the settings of the access tokens (NFR-SEC-02).
+type JWT struct {
+	// Secret signs the tokens. Anyone who knows it can act as any user.
+	Secret string
+	// AccessTTL is the lifetime of an access token.
+	AccessTTL time.Duration
 }
 
 // Load reads the configuration from the environment.
@@ -60,12 +81,27 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 			User:     r.required("POSTGRES_USER"),
 			Password: r.required("POSTGRES_PASSWORD"),
 		},
+		JWT: JWT{
+			Secret:    r.required("JWT_SECRET"),
+			AccessTTL: r.durationOr("JWT_ACCESS_TTL", maxAccessTTL),
+		},
 	}
 
 	switch cfg.App.Env {
 	case EnvDevelopment, EnvProduction, EnvTest:
 	default:
 		r.errs = append(r.errs, fmt.Errorf("APP_ENV: unknown value %q", cfg.App.Env))
+	}
+
+	// The messages do not contain the value: it is a secret and errors are logged.
+	if cfg.JWT.Secret != "" && len(cfg.JWT.Secret) < minJWTSecretLength {
+		r.errs = append(r.errs, fmt.Errorf("JWT_SECRET: must be at least %d characters long", minJWTSecretLength))
+	}
+	if cfg.App.Env == EnvProduction && cfg.JWT.Secret == exampleJWTSecret {
+		r.errs = append(r.errs, errors.New("JWT_SECRET: the value from .env.example must not be used in production"))
+	}
+	if cfg.JWT.AccessTTL > maxAccessTTL {
+		r.errs = append(r.errs, fmt.Errorf("JWT_ACCESS_TTL: must be at most %s (NFR-SEC-02)", maxAccessTTL))
 	}
 
 	if err := errors.Join(r.errs...); err != nil {
@@ -113,4 +149,17 @@ func (r *reader) portOr(key string, def int) int {
 		return def
 	}
 	return n
+}
+
+func (r *reader) durationOr(key string, def time.Duration) time.Duration {
+	v, ok := r.value(key)
+	if !ok {
+		return def
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil || d <= 0 {
+		r.errs = append(r.errs, fmt.Errorf("%s: %q is not a valid duration, for example 15m", key, v))
+		return def
+	}
+	return d
 }
