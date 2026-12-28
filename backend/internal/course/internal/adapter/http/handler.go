@@ -33,7 +33,7 @@ const (
 const maxBodyBytes = 1 << 20
 
 // CurrentUserFunc returns the ID of the user who sent the request; ok is false if the
-// request has no valid access token. The token check is added by DIP-36.
+// request has no valid access token. In the API it is httpserver.CurrentUserID.
 type CurrentUserFunc func(r *http.Request) (userID string, ok bool)
 
 // CoverURLFunc returns the address of a cover image that the browser can open

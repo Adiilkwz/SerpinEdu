@@ -42,8 +42,8 @@ func uploadCover(t *testing.T, field string, data []byte) (int, map[string]any, 
 	coverURL := func(key string) string { return "http://localhost:9000/serpinedu-media/" + key }
 	h := NewHandler(&fakeUseCases{}, covers, func(*http.Request) (string, bool) { return "a1", true }, coverURL,
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
-	router := httpserver.NewRouter()
-	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/cover", h.UploadCover)
+	router := httpserver.NewRouter(nil)
+	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/cover", httpserver.Public(), h.UploadCover)
 	req := httptest.NewRequest(http.MethodPut, "/api/v1/author/courses/"+courseID+"/cover", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	rec := httptest.NewRecorder()

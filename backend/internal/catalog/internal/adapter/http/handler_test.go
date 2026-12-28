@@ -35,9 +35,9 @@ func (f *fakeUseCases) ListCourses(_ context.Context, s domain.Search) (domain.C
 
 func newRouter(uc UseCases, coverURL CoverURLFunc) *httpserver.Router {
 	h := NewHandler(uc, coverURL, slog.New(slog.NewTextHandler(io.Discard, nil)))
-	router := httpserver.NewRouter()
-	router.HandleFunc(http.MethodGet, "/categories", h.ListCategories)
-	router.HandleFunc(http.MethodGet, "/courses", h.ListCourses)
+	router := httpserver.NewRouter(nil)
+	router.HandleFunc(http.MethodGet, "/categories", httpserver.Public(), h.ListCategories)
+	router.HandleFunc(http.MethodGet, "/courses", httpserver.Public(), h.ListCourses)
 	return router
 }
 

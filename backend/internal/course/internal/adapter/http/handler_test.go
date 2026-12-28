@@ -55,10 +55,10 @@ func (f *fakeUseCases) ReorderStructure(context.Context, string, string, domain.
 func serve(uc UseCases, loggedIn bool, method, path, body string) (int, map[string]any) {
 	currentUser := func(*http.Request) (string, bool) { return "author-1", loggedIn }
 	h := NewHandler(uc, nil, currentUser, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
-	router := httpserver.NewRouter()
-	router.HandleFunc(http.MethodPost, "/author/courses", h.CreateCourse)
-	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", h.GetCourse)
-	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", h.UpdateCourse)
+	router := httpserver.NewRouter(nil)
+	router.HandleFunc(http.MethodPost, "/author/courses", httpserver.Public(), h.CreateCourse)
+	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", httpserver.Public(), h.GetCourse)
+	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", httpserver.Public(), h.UpdateCourse)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(method, "/api/v1"+path, bytes.NewBufferString(body)))
 	var out map[string]any

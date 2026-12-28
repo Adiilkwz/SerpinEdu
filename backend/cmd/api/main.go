@@ -12,12 +12,16 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/storage"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/user"
 )
 
 func main() {
@@ -54,39 +58,60 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
-	router := httpserver.NewRouter()
-	router.HandleFunc(http.MethodGet, "/health", httpserver.HealthHandler(pool, logger))
+	return httpserver.NewServer(cfg.App.Port, newRouter(cfg, pool, files, logger), logger).Run(ctx)
+}
+
+func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, logger *slog.Logger) *httpserver.Router {
+	users := user.New(pool, logger)
+	sessions := auth.New(auth.Deps{
+		JWT:          cfg.JWT,
+		DB:           pool,
+		Tx:           database.NewTransactor(pool),
+		Users:        users,
+		SecureCookie: cfg.App.Env == config.EnvProduction,
+		Logger:       logger,
+	})
+
+	router := httpserver.NewRouter(sessions)
+	router.HandleFunc(http.MethodGet, "/health", httpserver.Public(), httpserver.HealthHandler(pool, logger))
+
+	// Refresh and logout check the refresh token cookie themselves.
+	router.HandleFunc(http.MethodPost, "/auth/login", httpserver.Public(), sessions.LogInHandler())
+	router.HandleFunc(http.MethodPost, "/auth/refresh", httpserver.Public(), sessions.RefreshHandler())
+	router.HandleFunc(http.MethodPost, "/auth/logout", httpserver.Public(), sessions.LogOutHandler())
+
+	router.HandleFunc(http.MethodGet, "/me",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor, user.RoleAdministrator), users.CurrentUserHandler())
 
 	// Covers are public objects of the storage, so their addresses are stable (ADR-0011).
 	catalogModule := catalog.New(pool, files.PublicURL, logger)
-	router.HandleFunc(http.MethodGet, "/categories", catalogModule.ListCategoriesHandler())
-	router.HandleFunc(http.MethodGet, "/courses", catalogModule.ListCoursesHandler())
+	router.HandleFunc(http.MethodGet, "/categories", httpserver.Public(), catalogModule.ListCategoriesHandler())
+	router.HandleFunc(http.MethodGet, "/courses", httpserver.Public(), catalogModule.ListCoursesHandler())
 
 	courseModule := course.New(course.Deps{
-		Pool:       pool,
-		Tx:         database.NewTransactor(pool),
-		Categories: catalogModule,
-		// The access token check comes with DIP-36; until then the author endpoints answer
-		// 401 unauthorized.
-		CurrentUser: func(*http.Request) (string, bool) { return "", false },
+		Pool:        pool,
+		Tx:          database.NewTransactor(pool),
+		Categories:  catalogModule,
+		CurrentUser: httpserver.CurrentUserID,
 		Files:       files,
 		CoverURL:    files.PublicURL,
 		Logger:      logger,
 	})
 	authoring := courseModule.Authoring
-	router.HandleFunc(http.MethodPost, "/author/courses", authoring.CreateCourse)
-	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", authoring.GetCourse)
-	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", authoring.UpdateCourse)
-	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/cover", authoring.UploadCover)
-	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/modules", authoring.CreateModule)
-	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/structure", authoring.ReorderStructure)
-	router.HandleFunc(http.MethodPatch, "/author/modules/{module_id}", authoring.UpdateModule)
-	router.HandleFunc(http.MethodDelete, "/author/modules/{module_id}", authoring.DeleteModule)
-	router.HandleFunc(http.MethodPost, "/author/modules/{module_id}/lessons", authoring.CreateLesson)
-	router.HandleFunc(http.MethodPatch, "/author/lessons/{lesson_id}", authoring.UpdateLesson)
-	router.HandleFunc(http.MethodDelete, "/author/lessons/{lesson_id}", authoring.DeleteLesson)
+	author := httpserver.Roles(user.RoleAuthor)
+	router.HandleFunc(http.MethodPost, "/author/courses", author, authoring.CreateCourse)
+	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", author, authoring.GetCourse)
+	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", author, authoring.UpdateCourse)
+	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/cover", author, authoring.UploadCover)
+	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/modules", author, authoring.CreateModule)
+	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/structure", author, authoring.ReorderStructure)
+	router.HandleFunc(http.MethodPatch, "/author/modules/{module_id}", author, authoring.UpdateModule)
+	router.HandleFunc(http.MethodDelete, "/author/modules/{module_id}", author, authoring.DeleteModule)
+	router.HandleFunc(http.MethodPost, "/author/modules/{module_id}/lessons", author, authoring.CreateLesson)
+	router.HandleFunc(http.MethodPatch, "/author/lessons/{lesson_id}", author, authoring.UpdateLesson)
+	router.HandleFunc(http.MethodDelete, "/author/lessons/{lesson_id}", author, authoring.DeleteLesson)
 
-	return httpserver.NewServer(cfg.App.Port, router, logger).Run(ctx)
+	return router
 }
 
 // Waiting for the object storage at start-up: Docker Compose starts it together with the API.
