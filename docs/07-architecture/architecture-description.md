@@ -285,7 +285,7 @@ Requirements: FR-CAT-06, FR-LRN-03, FR-LRN-04.
  
 | Concern | Approach | Requirements |
 |---|---|---|
-| Authentication | Access token (JWT) for 15 minutes and refresh token for 30 days; the refresh token is kept in an HttpOnly cookie ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)); passwords hashed with bcrypt or Argon2 | NFR-SEC-01, NFR-SEC-02 |
+| Authentication | Access token (JWT) for 15 minutes and refresh token for 30 days; the refresh token is kept in an HttpOnly cookie ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)); passwords hashed with Argon2id (section 9.2) | NFR-SEC-01, NFR-SEC-02 |
 | Authorisation | Every route declares who may call it; the HTTP server checks this before the handler: 401 without a valid token, 403 with an insufficient role (section 9.1) | FR-ACC-05, NFR-SEC-03 |
 | Input and output | Parameterised SQL; user text escaped when displayed | NFR-SEC-04 |
 | Configuration and secrets | Environment variables; `.env.example` contains only placeholders | NFR-SEC-06 |
@@ -314,6 +314,19 @@ Requirements: FR-CAT-06, FR-LRN-03, FR-LRN-04.
 | `Roles(...)` | `[bearerAuth]` | 401 without a valid token, 403 if the role is not in the list |
 
 A route without a declared access does not compile, and an empty declaration stops the API when it starts, so an endpoint cannot be left open by mistake. The router passes the user ID and the role to the handlers in the request context. The router belongs to `platform/httpserver` and does not know the modules: it checks tokens through an interface that the `auth` module implements.
+
+### 9.2 Passwords and sessions
+
+**Passwords.** The table `users` stores only an Argon2id hash with a random salt (NFR-SEC-01). The parameters (19 MiB of memory, 2 passes, 1 thread) follow the OWASP Password Storage Cheat Sheet and are stored in the hash, so they can be raised later without resetting the existing passwords.
+
+**Sessions.** A login returns an access token and sets the refresh token in an HttpOnly cookie ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)). A refresh token works once: every refresh revokes it and issues a new one for the next 30 days, so a user who returns at least once in 30 days stays logged in. A logout revokes the token of this device only.
+
+| Decision | Reason | Alternatives | Limitation |
+|---|---|---|---|
+| Argon2id | It uses a lot of memory, which makes guessing on graphics cards expensive, and it accepts passwords of any length allowed by the API (up to 128 characters) | bcrypt: also allowed by NFR-SEC-01, but it accepts at most 72 bytes, which is 36 Cyrillic letters | Every login attempt needs 19 MiB of memory; the number of attempts is not limited yet (NFR-SEC-05) |
+| The refresh token is a random value of 256 bits; the database stores its SHA-256 hash | Someone who reads the database cannot use the stored hashes to log in. A random value cannot be guessed, so a slow password hash is not needed | A JWT as the refresh token: it could not be revoked without a table anyway | One database query per refresh |
+| The token is checked and revoked in one SQL statement | Of several parallel requests with the same token exactly one succeeds | Reading the token and updating it in two steps: two requests could both succeed | Browser tabs that refresh at the same moment have to coordinate in the web application (DIP-40) |
+| A login with an unknown email also checks a password hash | The answer and its time are the same as for a wrong password, so the login does not reveal which emails are registered (FR-ACC-03) | Answering at once: simpler, but the time reveals registered emails | Every such request costs as much as a real login |
 
 ## 10. Architecture decisions
  
