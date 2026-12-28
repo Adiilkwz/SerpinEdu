@@ -42,8 +42,8 @@ func run(logger *slog.Logger) error {
 	defer pool.Close()
 	logger.Info("connected to the database", "host", cfg.Postgres.Host, "db", cfg.Postgres.DB)
 
-	router := httpserver.NewRouter()
-	router.HandleFunc(http.MethodGet, "/health", httpserver.HealthHandler(pool, logger))
+	router := httpserver.NewRouter(nil)
+	router.HandleFunc(http.MethodGet, "/health", httpserver.Public(), httpserver.HealthHandler(pool, logger))
 
 	return httpserver.NewServer(cfg.App.Port, router, logger).Run(ctx)
 }
