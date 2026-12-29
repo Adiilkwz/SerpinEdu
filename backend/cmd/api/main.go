@@ -105,6 +105,7 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/cover", author, authoring.UploadCover)
 	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/modules", author, authoring.CreateModule)
 	router.HandleFunc(http.MethodPut, "/author/courses/{course_id}/structure", author, authoring.ReorderStructure)
+	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/submit", author, authoring.SubmitCourse)
 	router.HandleFunc(http.MethodPatch, "/author/modules/{module_id}", author, authoring.UpdateModule)
 	router.HandleFunc(http.MethodDelete, "/author/modules/{module_id}", author, authoring.DeleteModule)
 	router.HandleFunc(http.MethodPost, "/author/modules/{module_id}/lessons", author, authoring.CreateLesson)

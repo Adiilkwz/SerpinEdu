@@ -24,6 +24,7 @@ const (
 	codeUnauthorized      = "unauthorized"
 	codeForbidden         = "forbidden"
 	codeCourseNotEditable = "course_not_editable"
+	codeCourseNotReady    = "course_not_ready"
 	codeFileTooLarge      = "file_too_large"
 	codeUnsupportedMedia  = "unsupported_media_type"
 )
@@ -52,6 +53,7 @@ type UseCases interface {
 	UpdateLesson(ctx context.Context, authorID, lessonID string, change domain.LessonChange) (domain.Lesson, error)
 	DeleteLesson(ctx context.Context, authorID, lessonID string) error
 	ReorderStructure(ctx context.Context, authorID, courseID string, s domain.Structure) (usecase.AuthorCourse, error)
+	Submit(ctx context.Context, authorID, courseID string) (string, error)
 }
 
 // CoverUseCase uploads cover images.
@@ -342,7 +344,15 @@ func (h *Handler) ReorderStructure(w http.ResponseWriter, r *http.Request) {
 // writeError turns an error of the use cases into a response of the API.
 func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var verr *domain.ValidationError
+	var notReady *domain.NotReadyError
 	switch {
+	case errors.As(err, &notReady):
+		details := make([]httpserver.FieldError, 0, len(notReady.Fields))
+		for _, f := range notReady.Fields {
+			details = append(details, httpserver.FieldError{Field: f.Field, Code: f.Code})
+		}
+		httpserver.WriteError(w, http.StatusConflict, codeCourseNotReady,
+			"The course is not ready for moderation.", details...)
 	case errors.As(err, &verr):
 		details := make([]httpserver.FieldError, 0, len(verr.Fields))
 		for _, f := range verr.Fields {
@@ -477,6 +487,10 @@ func moduleToJSON(m domain.Module) moduleJSON {
 }
 
 func (h *Handler) authorCourse(c usecase.AuthorCourse) authorCourseJSON {
+	return authorCourseToJSON(c, h.coverURL)
+}
+
+func authorCourseToJSON(c usecase.AuthorCourse, coverURL CoverURLFunc) authorCourseJSON {
 	out := authorCourseJSON{
 		ID: c.ID, Status: c.Status, Title: c.Title, Description: c.Description,
 		Category: c.CategorySlug, Level: c.Level, Language: c.Language,
@@ -491,8 +505,8 @@ func (h *Handler) authorCourse(c usecase.AuthorCourse) authorCourseJSON {
 	if c.Price != nil {
 		out.Price = &moneyJSON{Amount: c.Price.AmountCents, Currency: c.Price.Currency}
 	}
-	if c.CoverObjectKey != "" && h.coverURL != nil {
-		if u := h.coverURL(c.CoverObjectKey); u != "" {
+	if c.CoverObjectKey != "" && coverURL != nil {
+		if u := coverURL(c.CoverObjectKey); u != "" {
 			out.CoverURL = &u
 		}
 	}

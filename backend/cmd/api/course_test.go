@@ -24,6 +24,7 @@ var authorRoutes = []struct{ method, path string }{
 	{http.MethodPut, "/author/courses/" + anyID + "/cover"},
 	{http.MethodPost, "/author/courses/" + anyID + "/modules"},
 	{http.MethodPut, "/author/courses/" + anyID + "/structure"},
+	{http.MethodPost, "/author/courses/" + anyID + "/submit"},
 	{http.MethodPatch, "/author/modules/" + anyID},
 	{http.MethodDelete, "/author/modules/" + anyID},
 	{http.MethodPost, "/author/modules/" + anyID + "/lessons"},

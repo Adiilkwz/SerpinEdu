@@ -52,6 +52,10 @@ func (f *fakeUseCases) ReorderStructure(context.Context, string, string, domain.
 	return usecase.AuthorCourse{}, f.err
 }
 
+func (f *fakeUseCases) Submit(context.Context, string, string) (string, error) {
+	return "pending_review", f.err
+}
+
 func serve(uc UseCases, loggedIn bool, method, path, body string) (int, map[string]any) {
 	currentUser := func(*http.Request) (string, bool) { return "author-1", loggedIn }
 	h := NewHandler(uc, nil, currentUser, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
@@ -59,6 +63,7 @@ func serve(uc UseCases, loggedIn bool, method, path, body string) (int, map[stri
 	router.HandleFunc(http.MethodPost, "/author/courses", httpserver.Public(), h.CreateCourse)
 	router.HandleFunc(http.MethodGet, "/author/courses/{course_id}", httpserver.Public(), h.GetCourse)
 	router.HandleFunc(http.MethodPatch, "/author/courses/{course_id}", httpserver.Public(), h.UpdateCourse)
+	router.HandleFunc(http.MethodPost, "/author/courses/{course_id}/submit", httpserver.Public(), h.SubmitCourse)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(method, "/api/v1"+path, bytes.NewBufferString(body)))
 	var out map[string]any
@@ -116,5 +121,30 @@ func TestFRAUT02_PatchTellsNullFromAbsent(t *testing.T) {
 	c := uc.change
 	if c == nil || !c.Description.Set || c.Description.Value != nil || !c.Level.Set || *c.Level.Value != "advanced" || c.Title.Set {
 		t.Errorf("change %+v", c)
+	}
+}
+
+func TestFRAUT07_SubmitAnswersTheNewStatus(t *testing.T) {
+	code, body := serve(&fakeUseCases{}, true, http.MethodPost, "/author/courses/"+courseID+"/submit", "")
+	if code != http.StatusOK || body["course_id"] != courseID || body["status"] != "pending_review" {
+		t.Errorf("status %d, body %v; want 200 with course_id and pending_review", code, body)
+	}
+}
+
+func TestFRAUT07_NotReadyCourseListsTheMissingItems(t *testing.T) {
+	err := &domain.NotReadyError{Fields: []domain.FieldError{
+		{Field: "cover", Code: "required"}, {Field: "modules[1].lessons", Code: "required"},
+	}}
+	code, body := serve(&fakeUseCases{err: err}, true, http.MethodPost, "/author/courses/"+courseID+"/submit", "")
+	if code != http.StatusConflict {
+		t.Fatalf("status %d, want 409", code)
+	}
+	e := body["error"].(map[string]any)
+	want := []any{
+		map[string]any{"field": "cover", "code": "required"},
+		map[string]any{"field": "modules[1].lessons", "code": "required"},
+	}
+	if e["code"] != "course_not_ready" || !reflect.DeepEqual(e["details"], want) {
+		t.Errorf("error %v; want course_not_ready with %v", e, want)
 	}
 }

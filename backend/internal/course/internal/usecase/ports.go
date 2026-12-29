@@ -42,6 +42,9 @@ type Repository interface {
 
 	// SaveStructure stores the new order of modules and lessons.
 	SaveStructure(ctx context.Context, courseID string, s domain.Structure) error
+
+	// SetStatus changes the status of a course; publishing sets published_at once.
+	SetStatus(ctx context.Context, courseID, status string) error
 }
 
 // Categories looks up categories in the catalog module, which owns them.
