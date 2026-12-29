@@ -117,7 +117,7 @@ Emails (FR-NOT-02) are sent in UC04, UC05, UC08 and UC26. Three requirements app
 | API application | Go (`backend/cmd/api`) | All business logic, organised in modules (section 6); REST API described in `backend/api/openapi.yaml` (NFR-MNT-02) | PostgreSQL, object storage |
 | Worker | Go (`backend/cmd/worker`) | Background jobs: PDF certificates and emails ([ADR-0006](adr/0006-background-jobs-in-postgresql.md)) | PostgreSQL, object storage, email service |
 | Database | PostgreSQL | All application data and the job table | — |
-| Object storage | RustFS (S3-compatible) | Course covers, lesson attachments, PDF certificates ([ADR-0005](adr/0005-object-storage-for-files.md), [ADR-0010](adr/0010-rustfs-for-object-storage.md)) | — |
+| Object storage | RustFS (S3-compatible) | Course covers, lesson attachments, PDF certificates ([ADR-0005](adr/0005-object-storage-for-files.md), [ADR-0010](adr/0010-rustfs-for-object-storage.md), [ADR-0011](adr/0011-public-read-for-course-covers.md)) | — |
  
 The API application and the worker share the Go code in `backend/internal/`; they are two programs built from one code base. All containers are started locally with Docker Compose (NFR-POR-02).
  
@@ -344,6 +344,7 @@ Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/)
 | [0008](adr/0008-clean-architecture-inside-modules.md) | Clean Architecture layers inside each module | Accepted |
 | [0009](adr/0009-refresh-token-in-httponly-cookie.md) | Keep the refresh token in an HttpOnly cookie | Proposed |
 | [0010](adr/0010-rustfs-for-object-storage.md) | Run RustFS as the S3-compatible object storage | Accepted |
+| [0011](adr/0011-public-read-for-course-covers.md) | Give public read access to course covers only | Accepted |
  
 ## 11. Consistency with other documents
  

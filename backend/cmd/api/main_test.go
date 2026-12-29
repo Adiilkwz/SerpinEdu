@@ -15,6 +15,7 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/authtest"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database/databasetest"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/storage"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/user"
 )
 
@@ -28,7 +29,15 @@ func newAPI(t *testing.T) *api {
 	t.Helper()
 	pool := databasetest.New(t)
 	cfg := config.Config{JWT: authtest.Config()}
-	return &api{handler: newRouter(cfg, pool, slog.New(slog.DiscardHandler)), pool: pool, jwt: cfg.JWT}
+	// The client does not connect when it is created; the tests here do not upload files.
+	files, err := storage.New(config.S3{
+		Endpoint: "http://storage.invalid:9000", PublicURL: "http://localhost:9000",
+		AccessKey: "test", SecretKey: "test", Bucket: "test", Region: "us-east-1",
+	})
+	if err != nil {
+		t.Fatalf("storage: %v", err)
+	}
+	return &api{handler: newRouter(cfg, pool, files, slog.New(slog.DiscardHandler)), pool: pool, jwt: cfg.JWT}
 }
 
 func (a *api) addUser(t *testing.T, role string) string {
