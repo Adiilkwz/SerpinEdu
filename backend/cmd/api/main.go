@@ -97,9 +97,13 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 		Comments:    moderation.NewComments(pool),
 		CurrentUser: httpserver.CurrentUserID,
 		Files:       files,
+		Users:       users,
 		CoverURL:    files.PublicURL,
 		Logger:      logger,
 	})
+	// The page is open to guests; an enrolled student will also get the progress (DIP-38).
+	router.HandleFunc(http.MethodGet, "/courses/{course_id}", httpserver.OptionalUser(), courseModule.Pages.GetCourse)
+
 	authoring := courseModule.Authoring
 	author := httpserver.Roles(user.RoleAuthor)
 	router.HandleFunc(http.MethodPost, "/author/courses", author, authoring.CreateCourse)

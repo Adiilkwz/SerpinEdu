@@ -33,6 +33,12 @@ type Transactor = usecase.Transactor
 // FileStorage keeps files in the object storage (platform/storage).
 type FileStorage = usecase.FileStorage
 
+// Users returns the names of users (module user).
+type Users = usecase.Users
+
+// Students counts the students of a course (module enrollment, DIP-38).
+type Students = usecase.Students
+
 // PendingCourse is a course in the moderation queue.
 type PendingCourse = usecase.PendingCourse
 
@@ -56,6 +62,8 @@ type Deps struct {
 	Comments    ModerationComments // may be nil
 	CurrentUser CurrentUserFunc
 	Files       FileStorage
+	Users       Users
+	Students    Students     // may be nil until the enrollment module exists
 	CoverURL    CoverURLFunc // may be nil
 	Logger      *slog.Logger
 }
@@ -66,6 +74,8 @@ type Module struct {
 	Authoring *coursehttp.Handler
 	// Review holds the course page of the moderation (tag Moderation in the contract).
 	Review *coursehttp.ReviewHandler
+	// Pages holds the public course page (FR-CAT-05).
+	Pages *coursehttp.PageHandler
 
 	review *usecase.Review
 }
@@ -79,7 +89,9 @@ func New(d Deps) *Module {
 	return &Module{
 		Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger),
 		Review:    coursehttp.NewReviewHandler(review, d.CoverURL, d.Logger),
-		review:    review,
+		Pages: coursehttp.NewPageHandler(usecase.NewPages(repo, d.Categories, d.Users, d.Students),
+			d.CoverURL, d.Logger),
+		review: review,
 	}
 }
 

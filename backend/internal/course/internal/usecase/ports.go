@@ -45,6 +45,8 @@ type Repository interface {
 
 	// SetStatus changes the status of a course; publishing sets published_at once.
 	SetStatus(ctx context.Context, courseID, status string) error
+	// LoadPublishedCourse returns a published course that is not hidden, else ErrNotFound.
+	LoadPublishedCourse(ctx context.Context, courseID string) (domain.Course, error)
 	// PendingReview returns a page of the moderation queue and the size of the queue.
 	PendingReview(ctx context.Context, offset, limit int) ([]domain.PendingCourse, int, error)
 }
@@ -75,4 +77,15 @@ type CoverRepository interface {
 	// SetCover stores the new cover key of a course and returns the previous one ("" if
 	// there was none).
 	SetCover(ctx context.Context, courseID, key string) (previous string, err error)
+}
+
+// Users returns the names of users (module user).
+type Users interface {
+	NamesByID(ctx context.Context, ids []string) (map[string]string, error)
+}
+
+// Students counts the students enrolled in a course. It is implemented by the enrollment
+// module (DIP-38).
+type Students interface {
+	CountStudents(ctx context.Context, courseID string) (int, error)
 }
