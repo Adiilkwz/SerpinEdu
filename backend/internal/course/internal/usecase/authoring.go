@@ -21,7 +21,7 @@ type Authoring struct {
 	tx         Transactor
 	repo       Repository
 	categories Categories
-	comments   ModerationComments // nil until the moderation module is connected
+	comments   ModerationComments // may be nil, then no comment is shown
 }
 
 // NewAuthoring creates the use cases.

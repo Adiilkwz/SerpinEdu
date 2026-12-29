@@ -17,6 +17,7 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/moderation"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
@@ -88,10 +89,12 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router.HandleFunc(http.MethodGet, "/categories", httpserver.Public(), catalogModule.ListCategoriesHandler())
 	router.HandleFunc(http.MethodGet, "/courses", httpserver.Public(), catalogModule.ListCoursesHandler())
 
+	tx := database.NewTransactor(pool)
 	courseModule := course.New(course.Deps{
 		Pool:        pool,
-		Tx:          database.NewTransactor(pool),
+		Tx:          tx,
 		Categories:  catalogModule,
+		Comments:    moderation.NewComments(pool),
 		CurrentUser: httpserver.CurrentUserID,
 		Files:       files,
 		CoverURL:    files.PublicURL,
@@ -111,6 +114,20 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router.HandleFunc(http.MethodPost, "/author/modules/{module_id}/lessons", author, authoring.CreateLesson)
 	router.HandleFunc(http.MethodPatch, "/author/lessons/{lesson_id}", author, authoring.UpdateLesson)
 	router.HandleFunc(http.MethodDelete, "/author/lessons/{lesson_id}", author, authoring.DeleteLesson)
+
+	moderationModule := moderation.New(moderation.Deps{
+		DB:          pool,
+		Tx:          tx,
+		Courses:     courseModule,
+		Users:       users,
+		CurrentUser: httpserver.CurrentUserID,
+		Logger:      logger,
+	})
+	administrator := httpserver.Roles(user.RoleAdministrator)
+	router.HandleFunc(http.MethodGet, "/admin/courses", administrator, moderationModule.ListCoursesHandler())
+	router.HandleFunc(http.MethodGet, "/admin/courses/{course_id}", administrator, courseModule.Review.GetCourse)
+	router.HandleFunc(http.MethodPost, "/admin/courses/{course_id}/moderation", administrator,
+		moderationModule.ModerateHandler())
 
 	return router
 }

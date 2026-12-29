@@ -45,6 +45,8 @@ type Repository interface {
 
 	// SetStatus changes the status of a course; publishing sets published_at once.
 	SetStatus(ctx context.Context, courseID, status string) error
+	// PendingReview returns a page of the moderation queue and the size of the queue.
+	PendingReview(ctx context.Context, offset, limit int) ([]domain.PendingCourse, int, error)
 }
 
 // Categories looks up categories in the catalog module, which owns them.

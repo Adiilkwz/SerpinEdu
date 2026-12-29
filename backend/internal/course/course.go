@@ -4,12 +4,14 @@
 package course
 
 import (
+	"context"
 	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	coursehttp "github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/adapter/http"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/adapter/postgres"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/usecase"
 )
 
@@ -31,6 +33,21 @@ type Transactor = usecase.Transactor
 // FileStorage keeps files in the object storage (platform/storage).
 type FileStorage = usecase.FileStorage
 
+// PendingCourse is a course in the moderation queue.
+type PendingCourse = usecase.PendingCourse
+
+// Course statuses after a moderation decision.
+const (
+	StatusPublished = domain.StatusPublished
+	StatusRejected  = domain.StatusRejected
+)
+
+// Errors of ApplyDecision.
+var (
+	ErrNotFound         = domain.ErrNotFound
+	ErrNotPendingReview = domain.ErrNotPendingReview
+)
+
 // Deps are what the course module needs from the composition root (cmd/api).
 type Deps struct {
 	Pool        *pgxpool.Pool
@@ -47,6 +64,10 @@ type Deps struct {
 type Module struct {
 	// Authoring holds the handlers of the course builder (tag Authoring in the contract).
 	Authoring *coursehttp.Handler
+	// Review holds the course page of the moderation (tag Moderation in the contract).
+	Review *coursehttp.ReviewHandler
+
+	review *usecase.Review
 }
 
 // New creates the course module.
@@ -54,5 +75,24 @@ func New(d Deps) *Module {
 	repo := postgres.New(d.Pool)
 	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
 	covers := usecase.NewCovers(d.Tx, repo, repo, d.Files, d.Logger)
-	return &Module{Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger)}
+	review := usecase.NewReview(uc)
+	return &Module{
+		Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger),
+		Review:    coursehttp.NewReviewHandler(review, d.CoverURL, d.Logger),
+		review:    review,
+	}
+}
+
+// PendingReview returns a page of the courses waiting for moderation, the one that changed
+// longest ago first, and the number of all such courses (FR-ADM-01).
+func (m *Module) PendingReview(ctx context.Context, offset, limit int) ([]PendingCourse, int, error) {
+	return m.review.PendingReview(ctx, offset, limit)
+}
+
+// ApplyDecision publishes (approve) or rejects a course that is pending review and returns
+// the new status. Call it inside database.Transactor.WithinTx: it locks the course row, so
+// the decision and the status change are stored together. It returns ErrNotFound or
+// ErrNotPendingReview.
+func (m *Module) ApplyDecision(ctx context.Context, courseID string, approve bool) (string, error) {
+	return m.review.ApplyDecision(ctx, courseID, approve)
 }
