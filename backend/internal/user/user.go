@@ -18,11 +18,16 @@ const (
 	RoleAdministrator = domain.RoleAdministrator
 )
 
-var ErrNotFound = domain.ErrNotFound
+var (
+	ErrNotFound   = domain.ErrNotFound
+	ErrEmailTaken = domain.ErrEmailTaken
+)
 
 type User = domain.User
 
 type Credentials = domain.Credentials
+
+type NewUser = domain.NewUser
 
 // Module is the user module.
 type Module struct {
@@ -47,6 +52,15 @@ func (m *Module) NamesByID(ctx context.Context, ids []string) (map[string]string
 // CredentialsByEmail is only for the auth module. The letter case of the email is ignored.
 func (m *Module) CredentialsByEmail(ctx context.Context, email string) (Credentials, error) {
 	return m.users.CredentialsByEmail(ctx, email)
+}
+
+// CreateStudent adds an account with the role student and returns its ID, or ErrEmailTaken.
+func (m *Module) CreateStudent(ctx context.Context, u NewUser) (string, error) {
+	return m.users.CreateStudent(ctx, u)
+}
+
+func (m *Module) ConfirmEmail(ctx context.Context, id string) error {
+	return m.users.ConfirmEmail(ctx, id)
 }
 
 func (m *Module) CurrentUserHandler() http.HandlerFunc {
