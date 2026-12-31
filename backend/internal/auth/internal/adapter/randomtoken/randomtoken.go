@@ -1,4 +1,4 @@
-package refreshtoken
+package randomtoken
 
 import (
 	"crypto/rand"

@@ -8,7 +8,7 @@ import (
 	authhttp "github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/http"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/password"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/postgres"
-	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/refreshtoken"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/randomtoken"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/token"
 	authuser "github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/adapter/user"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth/internal/usecase"
@@ -40,7 +40,7 @@ func New(d Deps) *Module {
 		Accounts:      authuser.NewAccounts(d.Users),
 		Passwords:     password.Argon2id{},
 		AccessTokens:  tokens,
-		RefreshTokens: refreshtoken.Generator{},
+		RefreshTokens: randomtoken.Generator{},
 		Store:         postgres.NewRefreshTokens(d.DB),
 		Tx:            d.Tx,
 		Now:           time.Now,
