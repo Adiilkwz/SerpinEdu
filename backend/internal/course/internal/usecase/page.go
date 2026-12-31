@@ -52,3 +52,9 @@ func (p *Pages) CoursePage(ctx context.Context, courseID string) (CoursePage, er
 	}
 	return page, nil
 }
+
+// PublishedPrice returns the price in cents of a published course that is not hidden; any
+// other course gives domain.ErrNotFound. The enrollment module uses it (FR-LRN-01).
+func (p *Pages) PublishedPrice(ctx context.Context, courseID string) (int, error) {
+	return p.repo.PublishedPrice(ctx, courseID)
+}

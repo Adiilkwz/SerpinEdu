@@ -78,6 +78,7 @@ type Module struct {
 	Pages *coursehttp.PageHandler
 
 	review *usecase.Review
+	pages  *usecase.Pages
 }
 
 // New creates the course module.
@@ -86,12 +87,13 @@ func New(d Deps) *Module {
 	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
 	covers := usecase.NewCovers(d.Tx, repo, repo, d.Files, d.Logger)
 	review := usecase.NewReview(uc)
+	pages := usecase.NewPages(repo, d.Categories, d.Users, d.Students)
 	return &Module{
 		Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger),
 		Review:    coursehttp.NewReviewHandler(review, d.CoverURL, d.Logger),
-		Pages: coursehttp.NewPageHandler(usecase.NewPages(repo, d.Categories, d.Users, d.Students),
-			d.CoverURL, d.Logger),
-		review: review,
+		Pages:     coursehttp.NewPageHandler(pages, d.CoverURL, d.Logger),
+		review:    review,
+		pages:     pages,
 	}
 }
 
@@ -107,4 +109,10 @@ func (m *Module) PendingReview(ctx context.Context, offset, limit int) ([]Pendin
 // ErrNotPendingReview.
 func (m *Module) ApplyDecision(ctx context.Context, courseID string, approve bool) (string, error) {
 	return m.review.ApplyDecision(ctx, courseID, approve)
+}
+
+// PublishedPrice returns the price in cents of a published course that is not hidden (0
+// means free); any other course gives ErrNotFound (FR-LRN-01).
+func (m *Module) PublishedPrice(ctx context.Context, courseID string) (int, error) {
+	return m.pages.PublishedPrice(ctx, courseID)
 }

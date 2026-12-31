@@ -20,3 +20,16 @@ func (r *Repository) LoadPublishedCourse(ctx context.Context, courseID string) (
 	}
 	return r.LoadCourse(ctx, courseID)
 }
+
+// PublishedPrice returns the price in cents of a published course that is not hidden;
+// any other course gives domain.ErrNotFound. A published course always has a price.
+func (r *Repository) PublishedPrice(ctx context.Context, courseID string) (int, error) {
+	var cents int
+	err := r.conn(ctx).QueryRow(ctx, `
+		SELECT price_cents FROM courses
+		WHERE id = $1 AND status = 'published' AND hidden_at IS NULL`, courseID).Scan(&cents)
+	if err != nil {
+		return 0, notFound(err)
+	}
+	return cents, nil
+}

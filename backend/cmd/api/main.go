@@ -17,6 +17,7 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/enrollment"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/moderation"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
@@ -98,11 +99,22 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 		CurrentUser: httpserver.CurrentUserID,
 		Files:       files,
 		Users:       users,
+		Students:    enrollment.NewStudents(pool),
 		CoverURL:    files.PublicURL,
 		Logger:      logger,
 	})
 	// The page is open to guests; an enrolled student will also get the progress (DIP-38).
 	router.HandleFunc(http.MethodGet, "/courses/{course_id}", httpserver.OptionalUser(), courseModule.Pages.GetCourse)
+
+	enrollmentModule := enrollment.New(enrollment.Deps{
+		DB:          pool,
+		Courses:     courseModule,
+		Users:       users,
+		CurrentUser: httpserver.CurrentUserID,
+		Logger:      logger,
+	})
+	router.HandleFunc(http.MethodPost, "/courses/{course_id}/enrollment",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor), enrollmentModule.EnrollHandler())
 
 	authoring := courseModule.Authoring
 	author := httpserver.Roles(user.RoleAuthor)

@@ -47,6 +47,9 @@ type Repository interface {
 	SetStatus(ctx context.Context, courseID, status string) error
 	// LoadPublishedCourse returns a published course that is not hidden, else ErrNotFound.
 	LoadPublishedCourse(ctx context.Context, courseID string) (domain.Course, error)
+	// PublishedPrice returns the price in cents of a published course that is not hidden,
+	// else ErrNotFound.
+	PublishedPrice(ctx context.Context, courseID string) (int, error)
 	// PendingReview returns a page of the moderation queue and the size of the queue.
 	PendingReview(ctx context.Context, offset, limit int) ([]domain.PendingCourse, int, error)
 }
