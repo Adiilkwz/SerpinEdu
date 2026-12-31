@@ -1,6 +1,5 @@
 // Command worker runs the background jobs of SerpinEdu from the job table in PostgreSQL
-// (ADR-0006). This version only connects to the database and waits for a stop signal;
-// processing of jobs is added by the tasks that create them (emails, PDF certificates).
+// (ADR-0006). Every module that creates jobs registers their handlers here.
 package main
 
 import (
@@ -10,8 +9,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/auth"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/mailer"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/queue"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/user"
 )
 
 func main() {
@@ -39,8 +42,17 @@ func run(logger *slog.Logger) error {
 	}
 	defer pool.Close()
 
+	worker := queue.NewWorker(pool, logger)
+	auth.HandleJobs(worker, auth.JobDeps{
+		DB:      pool,
+		Tx:      database.NewTransactor(pool),
+		Users:   user.New(pool, logger),
+		Mailer:  mailer.New(cfg.SMTP),
+		BaseURL: cfg.App.BaseURL,
+	})
+
 	logger.Info("worker started", "host", cfg.Postgres.Host, "db", cfg.Postgres.DB)
-	<-ctx.Done()
+	worker.Run(ctx)
 	logger.Info("worker stopped")
 	return nil
 }
