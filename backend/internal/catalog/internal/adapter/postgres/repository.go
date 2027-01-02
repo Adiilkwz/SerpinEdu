@@ -115,3 +115,31 @@ func likePattern(query string) string {
 	escaped := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(query)
 	return "%" + escaped + "%"
 }
+
+// Summaries returns the catalog data of the courses with the IDs, by ID. A course that is
+// not in the catalog (not published, or hidden) is left out.
+func (r *Repository) Summaries(ctx context.Context, ids []string) (map[string]domain.CourseSummary, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT id, title, author_id, author_name, category_slug, level, language,
+		       price_cents, currency, coalesce(cover_object_key, ''), students_count, published_at
+		FROM catalog_courses
+		WHERE id = ANY($1::uuid[])`, ids)
+	if err != nil {
+		return nil, fmt.Errorf("query courses: %w", err)
+	}
+	items, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.CourseSummary, error) {
+		var c domain.CourseSummary
+		err := row.Scan(&c.ID, &c.Title, &c.AuthorID, &c.AuthorName, &c.CategorySlug, &c.Level,
+			&c.Language, &c.Price.AmountCents, &c.Price.Currency, &c.CoverObjectKey,
+			&c.StudentsCount, &c.PublishedAt)
+		return c, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read courses: %w", err)
+	}
+	out := make(map[string]domain.CourseSummary, len(items))
+	for _, c := range items {
+		out[c.ID] = c
+	}
+	return out, nil
+}

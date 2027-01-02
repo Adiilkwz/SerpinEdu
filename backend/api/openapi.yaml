@@ -391,6 +391,61 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /me/enrollments:
+    get:
+      tags: [Learning]
+      operationId: listMyEnrollments
+      summary: List my courses with progress
+      description: |
+        "My learning" (FR-LRN-12): the courses the user is enrolled in, the newest enrolment
+        first, with the progress in each course (FR-LRN-07). The course has the same fields as
+        in the catalog. Certificates (FR-LRN-09) are added later.
+      x-roles: [student, author]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of the user's courses; an empty `items` list before the first enrolment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyEnrollmentPage'
+              example:
+                items:
+                  - course:
+                      id: c2f7a1d4-3b8e-4c6a-9f10-5e2d7b8a4c11
+                      title: Python Fundamentals
+                      author:
+                        id: 7b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                        name: Adil Ramazan
+                      category: programming
+                      level: beginner
+                      language: en
+                      price:
+                        amount: 0
+                        currency: USD
+                      rating:
+                        average: 4.7
+                        count: 128
+                      students_count: 1240
+                      cover_url: https://storage.example.com/serpinedu-media/covers/c2f7a1d4.png
+                    enrolled_at: '2026-10-22T10:02:00+05:00'
+                    progress:
+                      completed: 1
+                      total: 16
+                      percent: 6
+                page: 1
+                page_size: 20
+                total: 1
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /categories:
     get:
       tags: [Catalog]
@@ -1901,6 +1956,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CourseSummary'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+    MyEnrollment:
+      type: object
+      description: A course the user is enrolled in, with the progress (FR-LRN-12)
+      required: [course, enrolled_at, progress]
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseSummary'
+        enrolled_at:
+          type: string
+          format: date-time
+        progress:
+          $ref: '#/components/schemas/CourseProgress'
+    MyEnrollmentPage:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyEnrollment'
         page:
           type: integer
         page_size:

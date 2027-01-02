@@ -191,6 +191,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my courses with progress
+         * @description "My learning" (FR-LRN-12): the courses the user is enrolled in, the newest enrolment
+         *     first, with the progress in each course (FR-LRN-07). The course has the same fields as
+         *     in the catalog. Certificates (FR-LRN-09) are added later.
+         */
+        get: operations["listMyEnrollments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/categories": {
         parameters: {
             query?: never;
@@ -869,6 +891,19 @@ export interface components {
         };
         CoursePage: {
             items: components["schemas"]["CourseSummary"][];
+            page: number;
+            page_size: number;
+            total: number;
+        };
+        /** @description A course the user is enrolled in, with the progress (FR-LRN-12) */
+        MyEnrollment: {
+            course: components["schemas"]["CourseSummary"];
+            /** Format: date-time */
+            enrolled_at: string;
+            progress: components["schemas"]["CourseProgress"];
+        };
+        MyEnrollmentPage: {
+            items: components["schemas"]["MyEnrollment"][];
             page: number;
             page_size: number;
             total: number;
@@ -1660,6 +1695,72 @@ export interface operations {
                     "application/json": components["schemas"]["Profile"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listMyEnrollments: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting from 1 */
+                page?: components["parameters"]["Page"];
+                /** @description Number of items per page */
+                page_size?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of the user's courses; an empty `items` list before the first enrolment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "course": {
+                     *             "id": "c2f7a1d4-3b8e-4c6a-9f10-5e2d7b8a4c11",
+                     *             "title": "Python Fundamentals",
+                     *             "author": {
+                     *               "id": "7b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                     *               "name": "Adil Ramazan"
+                     *             },
+                     *             "category": "programming",
+                     *             "level": "beginner",
+                     *             "language": "en",
+                     *             "price": {
+                     *               "amount": 0,
+                     *               "currency": "USD"
+                     *             },
+                     *             "rating": {
+                     *               "average": 4.7,
+                     *               "count": 128
+                     *             },
+                     *             "students_count": 1240,
+                     *             "cover_url": "https://storage.example.com/serpinedu-media/covers/c2f7a1d4.png"
+                     *           },
+                     *           "enrolled_at": "2026-10-22T10:02:00+05:00",
+                     *           "progress": {
+                     *             "completed": 1,
+                     *             "total": 16,
+                     *             "percent": 6
+                     *           }
+                     *         }
+                     *       ],
+                     *       "page": 1,
+                     *       "page_size": 20,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["MyEnrollmentPage"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };

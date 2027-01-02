@@ -11,11 +11,21 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/user"
 )
 
-// publish submits a filled course and approves it as an administrator.
+// publish submits a filled course and approves it as an administrator of its own, so a
+// test can still add the administrator of addUser.
 func (c courseFixture) publish(t *testing.T) {
 	t.Helper()
 	expect(t, "submit", c.submit(), http.StatusOK)
-	admin := authtest.Bearer(t, c.a.jwt, c.a.addUser(t, user.RoleAdministrator), user.RoleAdministrator)
+	var adminID string
+	err := c.a.pool.QueryRow(context.Background(), `
+		INSERT INTO users (name, email, password_hash, role, interface_language, time_zone)
+		VALUES ('Moderator', 'moderator-' || gen_random_uuid() || '@example.com', 'not-a-real-hash',
+		        'administrator', 'en', 'Asia/Almaty')
+		RETURNING id`).Scan(&adminID)
+	if err != nil {
+		t.Fatalf("add moderator: %v", err)
+	}
+	admin := authtest.Bearer(t, c.a.jwt, adminID, user.RoleAdministrator)
 	expect(t, "approve", c.a.send(http.MethodPost, "/admin/courses/"+c.id+"/moderation", `{"decision":"approve"}`, admin),
 		http.StatusOK)
 }

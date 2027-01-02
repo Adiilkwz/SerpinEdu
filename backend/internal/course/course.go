@@ -36,8 +36,27 @@ type FileStorage = usecase.FileStorage
 // Users returns the names of users (module user).
 type Users = usecase.Users
 
-// Students counts the students of a course (module enrollment, DIP-38).
+// Students counts the students of a course (module enrollment).
 type Students = usecase.Students
+
+// Enrollments tells when a user enrolled in a course (module enrollment).
+type Enrollments = usecase.Enrollments
+
+// Progress returns the progress of a student in a course (module learning).
+type Progress = usecase.Progress
+
+// LessonContext is a lesson with its course and its neighbours (FR-LRN-03).
+type LessonContext = usecase.LessonContext
+
+// LessonRef names a lesson next to another one.
+type LessonRef = usecase.LessonRef
+
+// Lesson types.
+const (
+	LessonVideo = domain.LessonVideo
+	LessonText  = domain.LessonText
+	LessonTest  = domain.LessonTest
+)
 
 // PendingCourse is a course in the moderation queue.
 type PendingCourse = usecase.PendingCourse
@@ -63,7 +82,9 @@ type Deps struct {
 	CurrentUser CurrentUserFunc
 	Files       FileStorage
 	Users       Users
-	Students    Students     // may be nil until the enrollment module exists
+	Students    Students     // may be nil
+	Enrollments Enrollments  // may be nil, with Progress: then the course page has no enrolment
+	Progress    Progress     // may be nil
 	CoverURL    CoverURLFunc // may be nil
 	Logger      *slog.Logger
 }
@@ -78,6 +99,7 @@ type Module struct {
 	Pages *coursehttp.PageHandler
 
 	review *usecase.Review
+	pages  *usecase.Pages
 }
 
 // New creates the course module.
@@ -86,12 +108,14 @@ func New(d Deps) *Module {
 	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
 	covers := usecase.NewCovers(d.Tx, repo, repo, d.Files, d.Logger)
 	review := usecase.NewReview(uc)
+	pages := usecase.NewPages(repo, usecase.PageDeps{Categories: d.Categories, Users: d.Users,
+		Students: d.Students, Enrollments: d.Enrollments, Progress: d.Progress})
 	return &Module{
 		Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger),
 		Review:    coursehttp.NewReviewHandler(review, d.CoverURL, d.Logger),
-		Pages: coursehttp.NewPageHandler(usecase.NewPages(repo, d.Categories, d.Users, d.Students),
-			d.CoverURL, d.Logger),
-		review: review,
+		Pages:     coursehttp.NewPageHandler(pages, d.CurrentUser, d.CoverURL, d.Logger),
+		review:    review,
+		pages:     pages,
 	}
 }
 
@@ -107,4 +131,23 @@ func (m *Module) PendingReview(ctx context.Context, offset, limit int) ([]Pendin
 // ErrNotPendingReview.
 func (m *Module) ApplyDecision(ctx context.Context, courseID string, approve bool) (string, error) {
 	return m.review.ApplyDecision(ctx, courseID, approve)
+}
+
+// PublishedPrice returns the price in cents of a published course that is not hidden (0
+// means free); any other course gives ErrNotFound (FR-LRN-01).
+func (m *Module) PublishedPrice(ctx context.Context, courseID string) (int, error) {
+	return m.pages.PublishedPrice(ctx, courseID)
+}
+
+// LessonContext returns a lesson with its course, its author and status, the lessons before
+// and after it, and all lesson IDs of the course in their order; an unknown lesson gives
+// ErrNotFound. The learning module uses it (FR-LRN-03, FR-LRN-07).
+func (m *Module) LessonContext(ctx context.Context, lessonID string) (LessonContext, error) {
+	return m.pages.LessonContext(ctx, lessonID)
+}
+
+// LessonIDs returns all lesson IDs of a course in their order; "My learning" uses them for
+// the progress (FR-LRN-07, FR-LRN-12).
+func (m *Module) LessonIDs(ctx context.Context, courseID string) ([]string, error) {
+	return m.pages.LessonIDs(ctx, courseID)
 }

@@ -12,12 +12,16 @@ import (
 
 	cataloghttp "github.com/Adiilkwz/SerpinEdu/backend/internal/catalog/internal/adapter/http"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog/internal/adapter/postgres"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog/internal/domain"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog/internal/usecase"
 )
 
 // CoverURLFunc returns the address of a cover image that the browser can open
 // (ADR-0010), or "" if there is none.
 type CoverURLFunc = cataloghttp.CoverURLFunc
+
+// CourseSummary is a course as the catalog lists it (CourseSummary in the contract).
+type CourseSummary = domain.CourseSummary
 
 // Module is the catalog module.
 type Module struct {
@@ -51,4 +55,11 @@ func (m *Module) ListCategoriesHandler() http.HandlerFunc {
 // ListCoursesHandler handles GET /courses (listCourses).
 func (m *Module) ListCoursesHandler() http.HandlerFunc {
 	return m.handler.ListCourses
+}
+
+// CourseSummaries returns the catalog data of the courses with the IDs, by ID; a course
+// that is not in the catalog is left out. "My learning" (FR-LRN-12) shows the courses with
+// the same fields as the catalog.
+func (m *Module) CourseSummaries(ctx context.Context, ids []string) (map[string]CourseSummary, error) {
+	return m.repo.Summaries(ctx, ids)
 }
