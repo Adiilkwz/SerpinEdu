@@ -145,7 +145,7 @@ The services start in this order: PostgreSQL; `migrate`, which applies the migra
 |---|---|---|
 | `web` | http://localhost:3000 | Web application (Next.js) |
 | `api` | http://localhost:8080 (health check: http://localhost:8080/api/v1/health) | API application |
-| `worker` | — | Background jobs ([ADR-0006](docs/07-architecture/adr/0006-background-jobs-in-postgresql.md)) |
+| `worker` | — | Background jobs ([ADR-0006](docs/07-architecture/adr/0006-background-jobs-in-postgresql.md)), for example the confirmation email after a registration |
 | `postgres` | `localhost:5432` (`POSTGRES_PORT`) | PostgreSQL 18; the user, password and database are taken from `.env` |
 | `migrate` | — | Applies the migrations once and exits with code 0 |
 | `storage` | http://localhost:9000 (S3 API), http://localhost:9001 (console) | RustFS, S3-compatible object storage ([ADR-0010](docs/07-architecture/adr/0010-rustfs-for-object-storage.md)); the console login is `S3_ACCESS_KEY` and `S3_SECRET_KEY` |

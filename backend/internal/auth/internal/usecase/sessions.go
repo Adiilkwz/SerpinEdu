@@ -20,7 +20,7 @@ type (
 	AccessTokens interface {
 		Issue(a domain.Account) (string, error)
 	}
-	RefreshTokens interface {
+	RandomTokens interface {
 		New() (token, hash string)
 		Hash(token string) string
 	}
@@ -39,7 +39,7 @@ type Deps struct {
 	Accounts      Accounts
 	Passwords     Passwords
 	AccessTokens  AccessTokens
-	RefreshTokens RefreshTokens
+	RefreshTokens RandomTokens
 	Store         RefreshTokenStore
 	Tx            Transactor
 	Now           func() time.Time

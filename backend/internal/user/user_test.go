@@ -136,3 +136,37 @@ func TestCredentialsByEmailIgnoresLetterCase(t *testing.T) {
 		t.Errorf("unknown email: %v, want ErrNotFound", err)
 	}
 }
+
+func TestFRACC01_CreateStudent(t *testing.T) {
+	m, _ := newModule(t)
+	ctx := context.Background()
+	n := user.NewUser{
+		Name: "Test Student", Email: "Student@example.com", PasswordHash: "not-a-real-hash",
+		InterfaceLanguage: "ru", TimeZone: "Asia/Almaty",
+	}
+
+	id, err := m.CreateStudent(ctx, n)
+	if err != nil {
+		t.Fatalf("CreateStudent: %v", err)
+	}
+	got, err := m.ByID(ctx, id)
+	if err != nil {
+		t.Fatalf("ByID: %v", err)
+	}
+	want := user.User{ID: id, Name: n.Name, Email: n.Email, Role: "student", InterfaceLanguage: "ru", TimeZone: "Asia/Almaty"}
+	if got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+
+	n.Email = "student@EXAMPLE.com"
+	if _, err := m.CreateStudent(ctx, n); !errors.Is(err, user.ErrEmailTaken) {
+		t.Errorf("the same email in other letters: %v, want ErrEmailTaken", err)
+	}
+
+	if err := m.ConfirmEmail(ctx, id); err != nil {
+		t.Fatalf("ConfirmEmail: %v", err)
+	}
+	if got, err := m.ByID(ctx, id); err != nil || !got.EmailConfirmed {
+		t.Errorf("after the confirmation: %+v, %v", got, err)
+	}
+}

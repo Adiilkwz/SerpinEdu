@@ -66,6 +66,7 @@ info:
     | `not_found` | 404 | The resource does not exist or is not visible to the user |
     | `method_not_allowed` | 405 | The path exists, but not for this HTTP method; see the header `Allow` |
     | `email_already_registered` | 409 | The email is already used by another account |
+    | `email_already_confirmed` | 409 | The email is confirmed, so a new confirmation email is not needed |
     | `already_enrolled` | 409 | The student is already enrolled in the course |
     | `payment_required` | 409 | The course is paid; enrolment needs a payment (FR-LRN-02, added later) |
     | `course_not_editable` | 409 | The course is pending review or published and cannot be changed |
@@ -75,7 +76,7 @@ info:
     | `invalid_or_expired_token` | 400 | The email confirmation token is invalid or expired |
     | `file_too_large` | 413 | The file is larger than allowed |
     | `unsupported_media_type` | 415 | The file type is not allowed |
-    | `too_many_requests` | 429 | Too many login attempts (NFR-SEC-05) |
+    | `too_many_requests` | 429 | Too many login attempts (NFR-SEC-05) or requests for a new confirmation email |
     | `internal_error` | 500 | An unexpected error on the server |
 
     Field codes in `details`: `required`, `too_short`, `too_long`, `invalid_format`,
@@ -208,6 +209,35 @@ paths:
                 error:
                   code: invalid_or_expired_token
                   message: The confirmation link is invalid or has expired.
+  /auth/confirm-email/resend:
+    post:
+      tags: [Auth]
+      operationId: resendConfirmationEmail
+      summary: Send the confirmation email again
+      description: |
+        Sends a new confirmation link to the email of the current user (FR-ACC-02). The links
+        sent earlier stop working. At most one email per minute, including the one sent after
+        the registration.
+      x-roles: [student, author, administrator]
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: The email will be sent
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The email is already confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: email_already_confirmed
+                  message: The email is already confirmed.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /auth/login:
     post:
       tags: [Auth]

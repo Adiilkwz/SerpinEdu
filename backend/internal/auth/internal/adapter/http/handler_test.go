@@ -23,7 +23,7 @@ func (f fakeUseCases) Refresh(context.Context, string) (domain.Session, error) {
 func (f fakeUseCases) LogOut(context.Context, string) error { return f.err }
 
 func TestNFRSEC07_CookieIsSecureInDeployedEnvironment(t *testing.T) {
-	h := NewHandler(fakeUseCases{}, true, slog.New(slog.DiscardHandler))
+	h := NewHandler(fakeUseCases{}, nil, true, slog.New(slog.DiscardHandler))
 	for name, handle := range map[string]http.HandlerFunc{"refresh": h.Refresh, "logout": h.LogOut} {
 		rec := httptest.NewRecorder()
 		handle(rec, httptest.NewRequest(http.MethodPost, "/", nil))
@@ -34,7 +34,7 @@ func TestNFRSEC07_CookieIsSecureInDeployedEnvironment(t *testing.T) {
 }
 
 func TestUnexpectedErrorsAreNotShown(t *testing.T) {
-	h := NewHandler(fakeUseCases{err: errors.New("secret detail")}, false, slog.New(slog.DiscardHandler))
+	h := NewHandler(fakeUseCases{err: errors.New("secret detail")}, nil, false, slog.New(slog.DiscardHandler))
 	for name, handle := range map[string]http.HandlerFunc{"login": h.LogIn, "refresh": h.Refresh, "logout": h.LogOut} {
 		rec := httptest.NewRecorder()
 		handle(rec, httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"email":"a@example.com","password":"x"}`)))

@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/user/internal/domain"
@@ -64,4 +65,31 @@ func (r *Repository) CredentialsByEmail(ctx context.Context, email string) (doma
 		return domain.Credentials{}, fmt.Errorf("user: read credentials: %w", err)
 	}
 	return c, nil
+}
+
+func (r *Repository) CreateStudent(ctx context.Context, u domain.NewUser) (string, error) {
+	var id string
+	err := database.Conn(ctx, r.db).QueryRow(ctx, `
+		INSERT INTO users (name, email, password_hash, role, interface_language, time_zone)
+		VALUES ($1, $2, $3, $4, $5, $6)
+		RETURNING id`,
+		u.Name, u.Email, u.PasswordHash, domain.RoleStudent, u.InterfaceLanguage, u.TimeZone).Scan(&id)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.ConstraintName == "users_email_key" {
+		return "", domain.ErrEmailTaken
+	}
+	if err != nil {
+		return "", fmt.Errorf("user: create: %w", err)
+	}
+	return id, nil
+}
+
+func (r *Repository) ConfirmEmail(ctx context.Context, id string) error {
+	_, err := database.Conn(ctx, r.db).Exec(ctx, `
+		UPDATE users SET email_confirmed_at = now(), updated_at = now()
+		WHERE id = $1 AND email_confirmed_at IS NULL`, id)
+	if err != nil {
+		return fmt.Errorf("user: confirm the email: %w", err)
+	}
+	return nil
 }
