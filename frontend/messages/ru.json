@@ -12,7 +12,10 @@
     "mainNavigation": "Основная навигация",
     "catalog": "Каталог",
     "logIn": "Войти",
-    "signUp": "Регистрация"
+    "signUp": "Регистрация",
+    "logOut": "Выйти",
+    "logOutFailed": "Не удалось выйти. Попробуйте ещё раз.",
+    "account": "Аккаунт"
   },
   "LocaleSwitcher": {
     "label": "Язык",

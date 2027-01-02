@@ -1,11 +1,13 @@
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
+import { AccountMenu } from "./AccountMenu";
 import { NavLink } from "./NavLink";
 import styles from "./Header.module.css";
 
-// Header of every page for a guest, as in the prototype (screens 1.1–1.3, 2.1).
-// The header of a logged-in user (streak, level, XP, avatar) is added with authentication.
+// Header of every page, as in the prototype. The streak, the level and the XP are added
+// with the profile page.
 export function Header() {
   const t = useTranslations("Header");
   const common = useTranslations("Common");
@@ -21,12 +23,11 @@ export function Header() {
         </nav>
         <div className={styles.spacer} />
         <LocaleSwitcher />
-        <Link href="/login" className={`${styles.button} ${styles.buttonOutline}`}>
-          {t("logIn")}
-        </Link>
-        <Link href="/signup" className={`${styles.button} ${styles.buttonPrimary}`}>
-          {t("signUp")}
-        </Link>
+        <div className={styles.account}>
+          <Suspense>
+            <AccountMenu />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

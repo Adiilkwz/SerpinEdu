@@ -12,7 +12,10 @@
     "mainNavigation": "Main navigation",
     "catalog": "Catalog",
     "logIn": "Log in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "logOut": "Log out",
+    "logOutFailed": "Could not log out. Try again.",
+    "account": "Account"
   },
   "LocaleSwitcher": {
     "label": "Language",
