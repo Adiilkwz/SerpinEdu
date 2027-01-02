@@ -81,6 +81,15 @@
     "lessons": "{count, plural, one {# lesson} other {# lessons}}",
     "tests": "{count, plural, one {# test} other {# tests}}"
   },
+  "EnrollPanel": {
+    "enroll": "Enrol for free",
+    "enrolled": "You are enrolled in this course.",
+    "progress": "Completed {completed} of {total} lessons ({percent}%)",
+    "progressLabel": "Course progress",
+    "paymentLater": "Payment is not available yet.",
+    "administrator": "Administrators cannot enrol in courses.",
+    "confirmEmail": "Confirm your email"
+  },
   "SignUpPage": {
     "title": "Sign up",
     "heading": "Create your account",
@@ -138,6 +147,9 @@
     "invalid_or_expired_token": "This confirmation link has expired or has already been used.",
     "too_many_requests": "Too many requests. Wait a minute and try again.",
     "unauthorized": "Your session has ended. Log in again.",
+    "email_not_confirmed": "Confirm your email to enrol in courses.",
+    "forbidden": "You do not have access to this action.",
+    "not_found": "This page or course no longer exists.",
     "unknown": "Something went wrong. Try again later.",
     "fields": {
       "invalid": "Check this field.",

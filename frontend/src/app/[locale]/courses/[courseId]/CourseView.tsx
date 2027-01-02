@@ -4,6 +4,7 @@ import { CourseCover } from "@/components/CourseCard/CourseCover";
 import { usePrice } from "@/components/CourseCard/usePrice";
 import { CourseRating } from "@/components/CourseRating/CourseRating";
 import { Link } from "@/i18n/navigation";
+import { EnrollPanel } from "./EnrollPanel";
 import styles from "./CourseView.module.css";
 
 type Props = {
@@ -45,6 +46,7 @@ export function CourseView({ course, category }: Props) {
               <CourseCover url={course.cover_url} sizes="(max-width: 860px) 100vw, 300px" />
             </div>
             <p className={styles.price}>{price(course.price)}</p>
+            <EnrollPanel courseId={course.id} free={course.price.amount === 0} />
             <p className={styles.content}>
               {[t("modules", { count: course.modules.length }), ...contentCounts(lessons)].join(" · ")}
             </p>
