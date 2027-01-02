@@ -110,6 +110,9 @@ services:
       context: ./frontend
       args:
         API_URL: http://api:8080
+    # The server part of the pages calls the API itself, so the address is also needed at run time.
+    environment:
+      API_URL: http://api:8080
     image: serpinedu-web
     ports:
       - "3000:3000"
