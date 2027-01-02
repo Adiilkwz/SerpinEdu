@@ -143,7 +143,22 @@
   },
   "LessonPage": {
     "title": "Lesson",
-    "text": "The lesson page will show the video or text of the lesson and the button to mark it as completed."
+    "loading": "Loading…",
+    "outline": "Course lessons",
+    "lessons": "Previous and next lessons",
+    "place": "Module {module} · Lesson {lesson} · {type}",
+    "types": {
+      "video": "Video",
+      "text": "Text",
+      "test": "Test"
+    },
+    "previous": "Previous",
+    "next": "Next lesson",
+    "complete": "Mark as completed",
+    "completed": "Completed",
+    "testLater": "Tests are not available yet.",
+    "videoLink": "The video cannot be shown here. <link>Open it on its site</link>.",
+    "toCatalog": "Go to the catalog"
   },
   "ProfilePage": {
     "title": "Profile",
@@ -164,6 +179,7 @@
     "email_not_confirmed": "Confirm your email to enrol in courses.",
     "forbidden": "You do not have access to this action.",
     "not_found": "This page or course no longer exists.",
+    "not_enrolled": "Enrol in the course to open its lessons.",
     "unknown": "Something went wrong. Try again later.",
     "fields": {
       "invalid": "Check this field.",
