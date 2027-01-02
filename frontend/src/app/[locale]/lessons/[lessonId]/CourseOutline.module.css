@@ -1,0 +1,71 @@
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.course {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.course a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.course a:hover {
+  color: var(--color-primary);
+}
+
+.progress {
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.module {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.lessons {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson {
+  display: flex;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lesson:hover {
+  background: var(--color-surface-muted);
+}
+
+.current,
+.current:hover {
+  background: var(--color-primary-softer);
+  font-weight: 600;
+}
+
+.mark {
+  flex: 0 0 16px;
+  margin-top: 3px;
+  color: var(--color-success);
+}

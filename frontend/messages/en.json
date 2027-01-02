@@ -11,6 +11,7 @@
     "homeLink": "SerpinEdu home page",
     "mainNavigation": "Main navigation",
     "catalog": "Catalog",
+    "myLearning": "My learning",
     "logIn": "Log in",
     "signUp": "Sign up",
     "logOut": "Log out",
@@ -85,7 +86,6 @@
     "enroll": "Enrol for free",
     "enrolled": "You are enrolled in this course.",
     "progress": "Completed {completed} of {total} lessons ({percent}%)",
-    "progressLabel": "Course progress",
     "paymentLater": "Payment is not available yet.",
     "administrator": "Administrators cannot enrol in courses.",
     "confirmEmail": "Confirm your email"
@@ -127,9 +127,38 @@
     "noToken": "Open the link from the confirmation email. To get a new link, log in.",
     "tryAgain": "Try again"
   },
+  "Learning": {
+    "completed": "{completed} of {total} completed",
+    "percent": "{percent}% complete",
+    "progressLabel": "Course progress",
+    "start": "Start",
+    "continue": "Continue",
+    "review": "Review"
+  },
+  "MyLearningPage": {
+    "title": "My learning",
+    "loading": "Loading…",
+    "empty": "You are not enrolled in any course yet.",
+    "toCatalog": "Go to the catalog"
+  },
   "LessonPage": {
     "title": "Lesson",
-    "text": "The lesson page will show the video or text of the lesson and the button to mark it as completed."
+    "loading": "Loading…",
+    "outline": "Course lessons",
+    "lessons": "Previous and next lessons",
+    "place": "Module {module} · Lesson {lesson} · {type}",
+    "types": {
+      "video": "Video",
+      "text": "Text",
+      "test": "Test"
+    },
+    "previous": "Previous",
+    "next": "Next lesson",
+    "complete": "Mark as completed",
+    "completed": "Completed",
+    "testLater": "Tests are not available yet.",
+    "videoLink": "The video cannot be shown here. <link>Open it on its site</link>.",
+    "toCatalog": "Go to the catalog"
   },
   "ProfilePage": {
     "title": "Profile",
@@ -150,6 +179,7 @@
     "email_not_confirmed": "Confirm your email to enrol in courses.",
     "forbidden": "You do not have access to this action.",
     "not_found": "This page or course no longer exists.",
+    "not_enrolled": "Enrol in the course to open its lessons.",
     "unknown": "Something went wrong. Try again later.",
     "fields": {
       "invalid": "Check this field.",

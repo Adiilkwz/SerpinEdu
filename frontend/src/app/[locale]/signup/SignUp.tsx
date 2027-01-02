@@ -20,10 +20,10 @@ import { timeZones, utcOffset } from "./timeZones";
 import button from "@/components/Button/Button.module.css";
 import styles from "@/components/AuthCard/AuthCard.module.css";
 
-export function SignUp({ next }: { next: string }) {
+export function SignUp({ next }: { next?: string }) {
   const t = useTranslations("SignUpPage");
   const session = useSession();
-  useLeaveWhen(session.status === "user" && session.user.email_confirmed, next);
+  useLeaveWhen(session.status === "user" && session.user.email_confirmed, next ?? "/courses");
 
   if (session.status === "user" && !session.user.email_confirmed) {
     return <ConfirmEmailPanel email={session.user.email} />;
@@ -35,7 +35,7 @@ export function SignUp({ next }: { next: string }) {
   );
 }
 
-function SignUpForm({ next }: { next: string }) {
+function SignUpForm({ next }: { next?: string }) {
   const t = useTranslations("SignUpPage");
   const fields = useTranslations("AccountFields");
   const languages = useTranslations("LocaleSwitcher");
