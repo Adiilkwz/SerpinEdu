@@ -85,7 +85,6 @@
     "enroll": "Enrol for free",
     "enrolled": "You are enrolled in this course.",
     "progress": "Completed {completed} of {total} lessons ({percent}%)",
-    "progressLabel": "Course progress",
     "paymentLater": "Payment is not available yet.",
     "administrator": "Administrators cannot enrol in courses.",
     "confirmEmail": "Confirm your email"
@@ -126,6 +125,14 @@
     "logInForNewLink": "Log in to get a new link. If you have already confirmed your email, just log in.",
     "noToken": "Open the link from the confirmation email. To get a new link, log in.",
     "tryAgain": "Try again"
+  },
+  "Learning": {
+    "completed": "{completed} of {total} completed",
+    "percent": "{percent}% complete",
+    "progressLabel": "Course progress",
+    "start": "Start",
+    "continue": "Continue",
+    "review": "Review"
   },
   "LessonPage": {
     "title": "Lesson",

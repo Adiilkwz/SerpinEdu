@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Schemas } from "@/api/client";
 import { send, type ApiError, type Result } from "@/api/result";
 import { useErrorText } from "@/api/useErrorText";
 import { Alert } from "@/components/Alert/Alert";
+import { ProgressBar } from "@/components/ProgressBar/ProgressBar";
 import { Link, useRouter } from "@/i18n/navigation";
+import { continueText, getMyCourse, lessonToContinue, type Course } from "@/learning/course";
 import { accountHref } from "@/session/next";
 import { userApi } from "@/session/session";
 import { useSession } from "@/session/useSession";
@@ -42,24 +44,18 @@ export function EnrollPanel({ courseId, free }: Props) {
   );
 }
 
-type Enrollment = Schemas["CourseDetails"]["enrollment"];
-
 function UserPanel({ courseId, free, user }: Props & { user: Schemas["CurrentUser"] }) {
   const t = useTranslations("EnrollPanel");
+  const learning = useTranslations("Learning");
   const errorText = useErrorText();
   const router = useRouter();
-  const [loaded, setLoaded] = useState<Result<Enrollment> | null>(null);
+  const [loaded, setLoaded] = useState<Result<Course> | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
-  const load = useCallback(async (): Promise<Result<Enrollment>> => {
-    const course = await send(userApi.GET("/courses/{course_id}", { params: { path: { course_id: courseId } } }));
-    return course.error ? course : { data: course.data.enrollment };
-  }, [courseId]);
-
   useEffect(() => {
     let current = true;
-    void load().then((result) => {
+    void getMyCourse(courseId).then((result) => {
       if (current) {
         setLoaded(result);
       }
@@ -67,7 +63,7 @@ function UserPanel({ courseId, free, user }: Props & { user: Schemas["CurrentUse
     return () => {
       current = false;
     };
-  }, [load]);
+  }, [courseId]);
 
   async function enroll() {
     setPending(true);
@@ -78,7 +74,7 @@ function UserPanel({ courseId, free, user }: Props & { user: Schemas["CurrentUse
       setError(result.error);
     } else {
       setError(null);
-      setLoaded(await load());
+      setLoaded(await getMyCourse(courseId));
       // The number of students on the page has changed.
       router.refresh();
     }
@@ -88,15 +84,21 @@ function UserPanel({ courseId, free, user }: Props & { user: Schemas["CurrentUse
   // The email may have been confirmed in another tab after the failed enrolment.
   const outdated = error?.code === "email_not_confirmed" && user.email_confirmed;
   const failed = loaded?.error ?? (outdated ? null : error);
-  const enrollment = loaded?.data;
+  const course = loaded?.data;
 
-  if (enrollment) {
-    const { completed, total, percent } = enrollment.progress;
+  if (course?.enrollment) {
+    const { progress } = course.enrollment;
+    const lessonId = lessonToContinue(course);
     return (
       <div className={styles.panel}>
         <Alert kind="success">{t("enrolled")}</Alert>
-        <p className={styles.text}>{t("progress", { completed, total, percent })}</p>
-        <progress className={styles.bar} value={percent} max={100} aria-label={t("progressLabel")} />
+        <p className={styles.text}>{t("progress", progress)}</p>
+        <ProgressBar percent={progress.percent} />
+        {lessonId && (
+          <Link href={`/lessons/${lessonId}`} className={PRIMARY}>
+            {learning(continueText(progress))}
+          </Link>
+        )}
       </div>
     );
   }

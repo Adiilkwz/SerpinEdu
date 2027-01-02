@@ -85,7 +85,6 @@
     "enroll": "Записаться бесплатно",
     "enrolled": "Вы записаны на этот курс.",
     "progress": "Пройдено уроков: {completed} из {total} ({percent}%)",
-    "progressLabel": "Прогресс по курсу",
     "paymentLater": "Оплата пока недоступна.",
     "administrator": "Администратор не может записываться на курсы.",
     "confirmEmail": "Подтвердить email"
@@ -126,6 +125,14 @@
     "logInForNewLink": "Войдите, чтобы получить новую ссылку. Если вы уже подтвердили email, просто войдите.",
     "noToken": "Откройте ссылку из письма. Чтобы получить новую ссылку, войдите.",
     "tryAgain": "Попробовать ещё раз"
+  },
+  "Learning": {
+    "completed": "Пройдено {completed} из {total}",
+    "percent": "Пройдено {percent}%",
+    "progressLabel": "Прогресс по курсу",
+    "start": "Начать",
+    "continue": "Продолжить",
+    "review": "Повторить"
   },
   "LessonPage": {
     "title": "Урок",
