@@ -328,6 +328,18 @@ A route without a declared access does not compile, and an empty declaration sto
 | The token is checked and revoked in one SQL statement | Of several parallel requests with the same token exactly one succeeds | Reading the token and updating it in two steps: two requests could both succeed | Browser tabs that refresh at the same moment have to coordinate in the web application (DIP-40) |
 | A login with an unknown email also checks a password hash | The answer and its time are the same as for a wrong password, so the login does not reveal which emails are registered (FR-ACC-03) | Answering at once: simpler, but the time reveals registered emails | Every such request costs as much as a real login |
 
+### 9.3 Registration and confirmation email
+
+A registration creates the account and a job in one transaction; the worker sends the email ([ADR-0006](adr/0006-background-jobs-in-postgresql.md)). The link opens a page of the web application, which sends the token to `POST /auth/confirm-email`.
+
+| Decision | Reason | Alternatives | Limitation |
+|---|---|---|---|
+| The worker creates the token right before it sends the email; the job holds only the user ID | The database never holds a usable token, only its SHA-256 hash | Creating the token at the registration: it would be readable in the job until the email is sent | A repeated attempt creates a new token, so only the link of the latest email works |
+| The link works once and for 24 hours; a logged-in user can request a new email, at most one per minute | People often open the email the next day. The link only confirms the address and gives no access to the account | A longer lifetime without a new email: a user with an expired link could never enrol, because the email is already taken | An account whose email is never confirmed stays in the database |
+| A failed job is tried 5 times, after 30 seconds, 1, 2 and 4 minutes | A short failure of the mail server does not lose the email | Trying without a limit: a job with a permanent error would run forever | After the fifth failure the job stays in the table as `failed`, and the user has to request a new email |
+| Several workers can run side by side (`FOR UPDATE SKIP LOCKED`); a job that has been running for 10 minutes is taken again | A crash of the worker does not lose the job | One worker without locks: simpler, but the number of workers could not grow | A job can run twice if the worker stops before it saves the result, so in rare cases the email is sent twice |
+| The email is sent without a login and without TLS | Mailpit in the local environment needs neither | A mail service with a login: it needs an account and secrets | Both have to be added before the system is deployed with a real mail service |
+
 ## 10. Architecture decisions
  
 Decisions are recorded as architecture decision records (ADRs) in [`adr/`](adr/).

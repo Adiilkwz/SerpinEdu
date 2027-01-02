@@ -32,14 +32,15 @@ type UseCases interface {
 
 type Handler struct {
 	uc           UseCases
+	reg          Registrations
 	secureCookie bool
 	logger       *slog.Logger
 }
 
 // NewHandler creates the handlers. With secureCookie the browser sends the refresh token
 // only over HTTPS (NFR-SEC-07).
-func NewHandler(uc UseCases, secureCookie bool, logger *slog.Logger) *Handler {
-	return &Handler{uc: uc, secureCookie: secureCookie, logger: logger}
+func NewHandler(uc UseCases, reg Registrations, secureCookie bool, logger *slog.Logger) *Handler {
+	return &Handler{uc: uc, reg: reg, secureCookie: secureCookie, logger: logger}
 }
 
 type loginRequest struct {
@@ -61,8 +62,7 @@ type tokenResponse struct {
 // LogIn handles POST /auth/login.
 func (h *Handler) LogIn(w http.ResponseWriter, r *http.Request) {
 	var req loginRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(&req); err != nil {
-		writeValidationError(w)
+	if !decode(w, r, &req) {
 		return
 	}
 	req.Email = strings.TrimSpace(req.Email)
@@ -151,6 +151,14 @@ func (h *Handler) setCookie(w http.ResponseWriter, value string, maxAge int) {
 func (h *Handler) internalError(w http.ResponseWriter, action string, err error) {
 	h.logger.Error(action, "error", err)
 	httpserver.WriteError(w, http.StatusInternalServerError, httpserver.CodeInternalError, "Internal server error.")
+}
+
+func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(v); err != nil {
+		writeValidationError(w)
+		return false
+	}
+	return true
 }
 
 func refreshToken(r *http.Request) string {

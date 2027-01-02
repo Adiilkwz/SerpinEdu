@@ -78,6 +78,10 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router := httpserver.NewRouter(sessions)
 	router.HandleFunc(http.MethodGet, "/health", httpserver.Public(), httpserver.HealthHandler(pool, logger))
 
+	router.HandleFunc(http.MethodPost, "/auth/register", httpserver.Public(), sessions.RegisterHandler())
+	router.HandleFunc(http.MethodPost, "/auth/confirm-email", httpserver.Public(), sessions.ConfirmEmailHandler())
+	router.HandleFunc(http.MethodPost, "/auth/confirm-email/resend",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor, user.RoleAdministrator), sessions.ResendConfirmationHandler())
 	// Refresh and logout check the refresh token cookie themselves.
 	router.HandleFunc(http.MethodPost, "/auth/login", httpserver.Public(), sessions.LogInHandler())
 	router.HandleFunc(http.MethodPost, "/auth/refresh", httpserver.Public(), sessions.RefreshHandler())

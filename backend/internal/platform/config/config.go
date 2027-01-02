@@ -5,8 +5,10 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -30,19 +32,21 @@ const (
 	maxRefreshTTL = 30 * 24 * time.Hour
 )
 
-// Config holds the settings that are used by the programs now. Variables of later
-// modules (SMTP) are added here by the tasks that use them.
+// Config holds the settings of the API and the worker.
 type Config struct {
 	App      App
 	Postgres Postgres
 	S3       S3
 	JWT      JWT
+	SMTP     SMTP
 }
 
 // App holds the settings of the application itself.
 type App struct {
 	Env  string
 	Port int
+	// BaseURL is the address of the web application; links in emails start with it.
+	BaseURL string
 }
 
 // Postgres holds the settings of the database connection.
@@ -78,6 +82,13 @@ type JWT struct {
 	RefreshTTL time.Duration
 }
 
+// SMTP holds the settings of the outgoing email.
+type SMTP struct {
+	Host string
+	Port int
+	From string
+}
+
 // Load reads the configuration from the environment.
 func Load() (Config, error) {
 	return load(os.LookupEnv)
@@ -90,8 +101,9 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 
 	cfg := Config{
 		App: App{
-			Env:  r.stringOr("APP_ENV", EnvDevelopment),
-			Port: r.portOr("APP_PORT", 8080),
+			Env:     r.stringOr("APP_ENV", EnvDevelopment),
+			Port:    r.portOr("APP_PORT", 8080),
+			BaseURL: r.requiredURL("APP_BASE_URL"),
 		},
 		Postgres: Postgres{
 			Host:     r.required("POSTGRES_HOST"),
@@ -111,6 +123,11 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 			Secret:     r.required("JWT_SECRET"),
 			AccessTTL:  r.durationOr("JWT_ACCESS_TTL", maxAccessTTL),
 			RefreshTTL: r.durationOr("JWT_REFRESH_TTL", maxRefreshTTL),
+		},
+		SMTP: SMTP{
+			Host: r.required("SMTP_HOST"),
+			Port: r.portOr("SMTP_PORT", 25),
+			From: r.required("SMTP_FROM"),
 		},
 	}
 	// Without S3_PUBLIC_URL the browser uses the same address as the programs, which is
@@ -162,6 +179,19 @@ func (r *reader) required(key string) string {
 		r.errs = append(r.errs, fmt.Errorf("%s is not set", key))
 	}
 	return v
+}
+
+// requiredURL reads an http or https address and removes a slash at its end.
+func (r *reader) requiredURL(key string) string {
+	v := r.required(key)
+	if v == "" {
+		return ""
+	}
+	u, err := url.Parse(v)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		r.errs = append(r.errs, fmt.Errorf("%s: %q is not an http or https address", key, v))
+	}
+	return strings.TrimRight(v, "/")
 }
 
 func (r *reader) stringOr(key, def string) string {

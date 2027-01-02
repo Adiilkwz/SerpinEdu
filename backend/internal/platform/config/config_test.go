@@ -33,6 +33,10 @@ func validEnv() map[string]string {
 		"JWT_SECRET":        testJWTSecret,
 		"JWT_ACCESS_TTL":    "10m",
 		"JWT_REFRESH_TTL":   "24h",
+		"APP_BASE_URL":      "http://localhost:3000/",
+		"SMTP_HOST":         "mailpit",
+		"SMTP_PORT":         "1025",
+		"SMTP_FROM":         "no-reply@serpinedu.local",
 	}
 }
 
@@ -42,11 +46,12 @@ func TestLoadReadsAllVariables(t *testing.T) {
 		t.Fatalf("load: %v", err)
 	}
 	want := Config{
-		App:      App{Env: "development", Port: 8080},
+		App:      App{Env: "development", Port: 8080, BaseURL: "http://localhost:3000"},
 		Postgres: Postgres{Host: "localhost", Port: 5432, DB: "serpinedu", User: "serpinedu", Password: "change_me"},
 		S3: S3{Endpoint: "http://storage:9000", PublicURL: "http://localhost:9000", AccessKey: "access",
 			SecretKey: "secret", Bucket: "serpinedu-media", Region: "us-east-1"},
-		JWT: JWT{Secret: testJWTSecret, AccessTTL: 10 * time.Minute, RefreshTTL: 24 * time.Hour},
+		JWT:  JWT{Secret: testJWTSecret, AccessTTL: 10 * time.Minute, RefreshTTL: 24 * time.Hour},
+		SMTP: SMTP{Host: "mailpit", Port: 1025, From: "no-reply@serpinedu.local"},
 	}
 	if cfg != want {
 		t.Errorf("got %+v, want %+v", cfg, want)
@@ -100,6 +105,9 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 		{"JWT_ACCESS_TTL", "16m"},
 		{"JWT_REFRESH_TTL", "30d"},
 		{"JWT_REFRESH_TTL", "721h"},
+		{"APP_BASE_URL", "localhost:3000"},
+		{"APP_BASE_URL", "http://"},
+		{"SMTP_PORT", "0"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.key+"="+tt.value, func(t *testing.T) {
