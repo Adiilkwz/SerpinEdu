@@ -50,12 +50,21 @@ type Deps struct {
 // Module is the enrollment module.
 type Module struct {
 	handler *enrollmenthttp.Handler
+	repo    *postgres.Repository
 }
 
 // New creates the enrollment module.
 func New(d Deps) *Module {
-	uc := usecase.New(courses{d.Courses}, users{d.Users}, postgres.New(d.DB))
-	return &Module{handler: enrollmenthttp.NewHandler(uc, d.CurrentUser, d.Logger)}
+	repo := postgres.New(d.DB)
+	uc := usecase.New(courses{d.Courses}, users{d.Users}, repo)
+	return &Module{handler: enrollmenthttp.NewHandler(uc, d.CurrentUser, d.Logger), repo: repo}
+}
+
+// IsEnrolled reports whether a user is enrolled in a course. The learning module uses it
+// for access to lessons (FR-LRN-03, architecture section 8.1). Inside
+// database.Transactor.WithinTx it reads in that transaction.
+func (m *Module) IsEnrolled(ctx context.Context, userID, courseID string) (bool, error) {
+	return m.repo.IsEnrolled(ctx, userID, courseID)
 }
 
 // EnrollHandler handles POST /courses/{course_id}/enrollment (enrollInCourse).

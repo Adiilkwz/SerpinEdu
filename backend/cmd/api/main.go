@@ -18,6 +18,7 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/catalog"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/enrollment"
+	"github.com/Adiilkwz/SerpinEdu/backend/internal/learning"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/moderation"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/config"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
@@ -116,6 +117,19 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router.HandleFunc(http.MethodPost, "/courses/{course_id}/enrollment",
 		httpserver.Roles(user.RoleStudent, user.RoleAuthor), enrollmentModule.EnrollHandler())
 
+	learningModule := learning.New(learning.Deps{
+		DB:          pool,
+		Tx:          tx,
+		Courses:     courseModule,
+		Enrollments: enrollmentModule,
+		CurrentUser: currentUserAndRole,
+		Logger:      logger,
+	})
+	router.HandleFunc(http.MethodGet, "/lessons/{lesson_id}",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor, user.RoleAdministrator), learningModule.GetLessonHandler())
+	router.HandleFunc(http.MethodPost, "/lessons/{lesson_id}/complete",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor), learningModule.CompleteLessonHandler())
+
 	authoring := courseModule.Authoring
 	author := httpserver.Roles(user.RoleAuthor)
 	router.HandleFunc(http.MethodPost, "/author/courses", author, authoring.CreateCourse)
@@ -146,6 +160,12 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 		moderationModule.ModerateHandler())
 
 	return router
+}
+
+// currentUserAndRole returns the user of the request and their role from the access token.
+func currentUserAndRole(r *http.Request) (userID, role string, ok bool) {
+	p, ok := httpserver.PrincipalFrom(r.Context())
+	return p.UserID, p.Role, ok
 }
 
 // Waiting for the object storage at start-up: Docker Compose starts it together with the API.

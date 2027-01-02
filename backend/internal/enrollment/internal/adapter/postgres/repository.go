@@ -53,3 +53,15 @@ func (r *Repository) CountStudents(ctx context.Context, courseID string) (int, e
 	}
 	return n, nil
 }
+
+// IsEnrolled reports whether a student is enrolled in a course.
+func (r *Repository) IsEnrolled(ctx context.Context, studentID, courseID string) (bool, error) {
+	var enrolled bool
+	err := database.Conn(ctx, r.db).QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM enrollments WHERE student_id = $1 AND course_id = $2)`,
+		studentID, courseID).Scan(&enrolled)
+	if err != nil {
+		return false, fmt.Errorf("check enrollment: %w", err)
+	}
+	return enrolled, nil
+}

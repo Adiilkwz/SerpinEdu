@@ -39,6 +39,19 @@ type Users = usecase.Users
 // Students counts the students of a course (module enrollment, DIP-38).
 type Students = usecase.Students
 
+// LessonContext is a lesson with its course and its neighbours (FR-LRN-03).
+type LessonContext = usecase.LessonContext
+
+// LessonRef names a lesson next to another one.
+type LessonRef = usecase.LessonRef
+
+// Lesson types.
+const (
+	LessonVideo = domain.LessonVideo
+	LessonText  = domain.LessonText
+	LessonTest  = domain.LessonTest
+)
+
 // PendingCourse is a course in the moderation queue.
 type PendingCourse = usecase.PendingCourse
 
@@ -115,4 +128,11 @@ func (m *Module) ApplyDecision(ctx context.Context, courseID string, approve boo
 // means free); any other course gives ErrNotFound (FR-LRN-01).
 func (m *Module) PublishedPrice(ctx context.Context, courseID string) (int, error) {
 	return m.pages.PublishedPrice(ctx, courseID)
+}
+
+// LessonContext returns a lesson with its course, its author and status, the lessons before
+// and after it, and all lesson IDs of the course in their order; an unknown lesson gives
+// ErrNotFound. The learning module uses it (FR-LRN-03, FR-LRN-07).
+func (m *Module) LessonContext(ctx context.Context, lessonID string) (LessonContext, error) {
+	return m.pages.LessonContext(ctx, lessonID)
 }
