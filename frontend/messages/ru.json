@@ -39,6 +39,20 @@
   "Placeholder": {
     "badge": "В разработке"
   },
+  "Course": {
+    "free": "Бесплатно",
+    "noRatings": "Пока нет оценок",
+    "rating": "Рейтинг {average} из 5, {count, plural, one {# оценка} few {# оценки} other {# оценок}}",
+    "levels": {
+      "beginner": "Начальный",
+      "intermediate": "Средний",
+      "advanced": "Продвинутый"
+    },
+    "languages": {
+      "en": "Английский",
+      "ru": "Русский"
+    }
+  },
   "CatalogPage": {
     "title": "Каталог",
     "text": "Здесь появятся опубликованные курсы с поиском и фильтрами.",

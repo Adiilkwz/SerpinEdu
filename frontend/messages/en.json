@@ -39,6 +39,20 @@
   "Placeholder": {
     "badge": "In development"
   },
+  "Course": {
+    "free": "Free",
+    "noRatings": "No ratings yet",
+    "rating": "Rating {average} out of 5, {count, plural, one {# rating} other {# ratings}}",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "languages": {
+      "en": "English",
+      "ru": "Russian"
+    }
+  },
   "CatalogPage": {
     "title": "Catalog",
     "text": "Published courses with search and filters will appear here.",
