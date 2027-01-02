@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
-import { PagePlaceholder } from "@/components/PagePlaceholder/PagePlaceholder";
 import { toLocale } from "@/i18n/locale";
+import { nextPath } from "@/session/next";
+import { SignUp } from "./SignUp";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -15,11 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title") };
 }
 
-// Sign-up page (prototype, screen 2.1; FR-ACC-01). The form is added with authentication.
-export default function SignUpPage({ params }: Props) {
-  const locale = toLocale(use(params).locale);
-  setRequestLocale(locale);
-  const t = useTranslations("SignUpPage");
-
-  return <PagePlaceholder title={t("title")} text={t("text")} />;
+// Sign-up page (prototype, screen 2.1; FR-ACC-01, FR-ACC-06).
+export default async function SignUpPage({ params, searchParams }: Props) {
+  setRequestLocale(toLocale((await params).locale));
+  return <SignUp next={nextPath((await searchParams).next)} />;
 }

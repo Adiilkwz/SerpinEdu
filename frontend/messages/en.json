@@ -50,7 +50,9 @@
   },
   "SignUpPage": {
     "title": "Sign up",
-    "text": "The sign-up form will appear here."
+    "heading": "Create your account",
+    "timeZoneHint": "We took the time zone from your browser. It is used to count your daily streak.",
+    "submit": "Create account"
   },
   "LogInPage": {
     "title": "Log in",
@@ -63,6 +65,14 @@
     "password": "Password",
     "interfaceLanguage": "Interface language",
     "timeZone": "Time zone"
+  },
+  "ConfirmEmailPanel": {
+    "title": "Confirm your email",
+    "text": "We sent a confirmation link to <b>{email}</b>. You can browse courses right away, but you can enrol only after you confirm your email.",
+    "continue": "Email confirmed, continue",
+    "sendAgain": "Send the link again",
+    "sent": "We sent a new link. The links from earlier emails no longer work.",
+    "notConfirmed": "The email is not confirmed yet. Open the link in the email."
   },
   "LessonPage": {
     "title": "Lesson",
