@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { routing } from "@/i18n/routing";
+import { SessionStarter } from "@/session/SessionStarter";
 import "../globals.css";
 
 // Manrope has Latin and Cyrillic letters, so English and Russian use one font (FR-UI-01).
@@ -57,6 +58,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <a href="#main" className="skip-link">
             {t("skipToContent")}
           </a>
+          <SessionStarter />
           <Header />
           <main id="main" className="page">
             {children}

@@ -12,7 +12,10 @@
     "mainNavigation": "Main navigation",
     "catalog": "Catalog",
     "logIn": "Log in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "logOut": "Log out",
+    "logOutFailed": "Could not log out. Try again.",
+    "account": "Account"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -47,11 +50,40 @@
   },
   "SignUpPage": {
     "title": "Sign up",
-    "text": "The sign-up form will appear here."
+    "heading": "Create your account",
+    "timeZoneHint": "We took the time zone from your browser. It is used to count your daily streak.",
+    "submit": "Create account"
   },
   "LogInPage": {
     "title": "Log in",
-    "text": "The login form will appear here."
+    "heading": "Log in to your account",
+    "submit": "Log in"
+  },
+  "AccountFields": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "interfaceLanguage": "Interface language",
+    "timeZone": "Time zone"
+  },
+  "ConfirmEmailPanel": {
+    "title": "Confirm your email",
+    "text": "We sent a confirmation link to <b>{email}</b>. You can browse courses right away, but you can enrol only after you confirm your email.",
+    "continue": "Email confirmed, continue",
+    "sendAgain": "Send the link again",
+    "sent": "We sent a new link. The links from earlier emails no longer work.",
+    "notConfirmed": "The email is not confirmed yet. Open the link in the email."
+  },
+  "ConfirmEmailPage": {
+    "title": "Email confirmation",
+    "checking": "Checking the link…",
+    "confirmedTitle": "Email confirmed",
+    "confirmedText": "Now you can enrol in courses.",
+    "toCatalog": "Go to the catalog",
+    "logIn": "Log in",
+    "logInForNewLink": "Log in to get a new link. If you have already confirmed your email, just log in.",
+    "noToken": "Open the link from the confirmation email. To get a new link, log in.",
+    "tryAgain": "Try again"
   },
   "LessonPage": {
     "title": "Lesson",
@@ -65,5 +97,35 @@
     "title": "Page not found",
     "text": "This page does not exist or has been moved.",
     "homeLink": "Go to the home page"
+  },
+  "Errors": {
+    "network_error": "Could not connect to the server. Check your connection and try again.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_already_registered": "An account with this email already exists. Log in or use another email.",
+    "invalid_or_expired_token": "This confirmation link has expired or has already been used.",
+    "too_many_requests": "Too many requests. Wait a minute and try again.",
+    "unauthorized": "Your session has ended. Log in again.",
+    "unknown": "Something went wrong. Try again later.",
+    "fields": {
+      "invalid": "Check this field.",
+      "name": {
+        "required": "Enter your name.",
+        "too_long": "Use at most 100 characters.",
+        "invalid_format": "The name contains characters that cannot be used."
+      },
+      "email": {
+        "required": "Enter your email.",
+        "too_long": "The email is too long.",
+        "invalid_format": "Enter a valid email, for example name@example.com."
+      },
+      "password": {
+        "required": "Enter your password.",
+        "too_short": "Use at least 8 characters.",
+        "too_long": "Use at most 128 characters."
+      },
+      "time_zone": {
+        "invalid_value": "This time zone is not supported. Choose another one."
+      }
+    }
   }
 }
