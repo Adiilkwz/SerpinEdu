@@ -11,6 +11,7 @@
     "homeLink": "SerpinEdu, главная страница",
     "mainNavigation": "Основная навигация",
     "catalog": "Каталог",
+    "myLearning": "Моё обучение",
     "logIn": "Войти",
     "signUp": "Регистрация",
     "logOut": "Выйти",
@@ -133,6 +134,12 @@
     "start": "Начать",
     "continue": "Продолжить",
     "review": "Повторить"
+  },
+  "MyLearningPage": {
+    "title": "Моё обучение",
+    "loading": "Загрузка…",
+    "empty": "Вы пока не записаны ни на один курс.",
+    "toCatalog": "Перейти в каталог"
   },
   "LessonPage": {
     "title": "Урок",

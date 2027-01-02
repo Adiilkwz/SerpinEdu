@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
 import { AccountMenu } from "./AccountMenu";
+import { MyLearningLink } from "./MyLearningLink";
 import { NavLink } from "./NavLink";
 import styles from "./Header.module.css";
 
@@ -20,6 +21,7 @@ export function Header() {
         </Link>
         <nav aria-label={t("mainNavigation")} className={styles.nav}>
           <NavLink href="/courses">{t("catalog")}</NavLink>
+          <MyLearningLink />
         </nav>
         <div className={styles.spacer} />
         <LocaleSwitcher />

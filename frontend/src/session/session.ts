@@ -24,6 +24,11 @@ export function getSession(): Session {
   return session;
 }
 
+// Administrators do not enrol in courses, so they have no "My learning".
+export function hasLearning(user: User): boolean {
+  return user.role !== "administrator";
+}
+
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

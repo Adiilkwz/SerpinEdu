@@ -7,7 +7,7 @@ import styles from "./AuthCard.module.css";
 type Props = {
   current: "signup" | "login";
   title: string;
-  next: string;
+  next?: string;
   children: ReactNode;
 };
 

@@ -6,13 +6,15 @@ import styles from "./Header.module.css";
 
 type Props = {
   href: string;
+  // Another section that belongs to this link.
+  also?: string;
   children: ReactNode;
 };
 
 // Link of the main navigation; the link of the current section is highlighted, as in the prototype.
-export function NavLink({ href, children }: Props) {
+export function NavLink({ href, also, children }: Props) {
   const pathname = usePathname();
-  const active = pathname === href || pathname.startsWith(`${href}/`);
+  const active = [href, also].some((path) => path && (pathname === path || pathname.startsWith(`${path}/`)));
 
   return (
     <Link

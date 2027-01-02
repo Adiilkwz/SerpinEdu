@@ -11,6 +11,7 @@
     "homeLink": "SerpinEdu home page",
     "mainNavigation": "Main navigation",
     "catalog": "Catalog",
+    "myLearning": "My learning",
     "logIn": "Log in",
     "signUp": "Sign up",
     "logOut": "Log out",
@@ -133,6 +134,12 @@
     "start": "Start",
     "continue": "Continue",
     "review": "Review"
+  },
+  "MyLearningPage": {
+    "title": "My learning",
+    "loading": "Loading…",
+    "empty": "You are not enrolled in any course yet.",
+    "toCatalog": "Go to the catalog"
   },
   "LessonPage": {
     "title": "Lesson",

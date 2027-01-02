@@ -6,16 +6,17 @@ import { Alert } from "@/components/Alert/Alert";
 import { AuthCard } from "@/components/AuthCard/AuthCard";
 import { TextField } from "@/components/Field/Field";
 import { useSubmit } from "@/components/Field/useSubmit";
-import { logIn } from "@/session/session";
+import { hasLearning, logIn } from "@/session/session";
 import { useLeaveWhen } from "@/session/useLeaveWhen";
 import { useSession } from "@/session/useSession";
 import button from "@/components/Button/Button.module.css";
 import styles from "@/components/AuthCard/AuthCard.module.css";
 
-export function LogIn({ next }: { next: string }) {
+export function LogIn({ next }: { next?: string }) {
   const t = useTranslations("LogInPage");
   const session = useSession();
-  useLeaveWhen(session.status === "user", next);
+  const home = session.status === "user" && hasLearning(session.user) ? "/my-learning" : "/courses";
+  useLeaveWhen(session.status === "user", next ?? home);
 
   return (
     <AuthCard current="login" title={t("heading")} next={next}>
