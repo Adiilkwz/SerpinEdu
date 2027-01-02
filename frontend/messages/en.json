@@ -74,6 +74,17 @@
     "sent": "We sent a new link. The links from earlier emails no longer work.",
     "notConfirmed": "The email is not confirmed yet. Open the link in the email."
   },
+  "ConfirmEmailPage": {
+    "title": "Email confirmation",
+    "checking": "Checking the link…",
+    "confirmedTitle": "Email confirmed",
+    "confirmedText": "Now you can enrol in courses.",
+    "toCatalog": "Go to the catalog",
+    "logIn": "Log in",
+    "logInForNewLink": "Log in to get a new link. If you have already confirmed your email, just log in.",
+    "noToken": "Open the link from the confirmation email. To get a new link, log in.",
+    "tryAgain": "Try again"
+  },
   "LessonPage": {
     "title": "Lesson",
     "text": "The lesson page will show the video or text of the lesson and the button to mark it as completed."
