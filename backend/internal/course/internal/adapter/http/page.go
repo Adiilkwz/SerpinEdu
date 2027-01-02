@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/usecase"
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/httpserver"
@@ -11,20 +12,31 @@ import (
 
 // PageUseCase returns the public page of a course.
 type PageUseCase interface {
-	CoursePage(ctx context.Context, courseID string) (usecase.CoursePage, error)
+	CoursePage(ctx context.Context, courseID, userID string) (usecase.CoursePage, error)
 }
 
 // PageHandler serves the public course page (tag Catalog in the contract). The access
 // token is optional.
 type PageHandler struct {
-	uc       PageUseCase
-	coverURL CoverURLFunc
-	errors   *Handler // the error mapping of the course builder
+	uc          PageUseCase
+	currentUser CurrentUserFunc
+	coverURL    CoverURLFunc
+	errors      *Handler // the error mapping of the course builder
 }
 
-// NewPageHandler creates the handler.
-func NewPageHandler(uc PageUseCase, coverURL CoverURLFunc, logger *slog.Logger) *PageHandler {
-	return &PageHandler{uc: uc, coverURL: coverURL, errors: &Handler{logger: logger}}
+// NewPageHandler creates the handler. currentUser gives ok false for a guest.
+func NewPageHandler(uc PageUseCase, currentUser CurrentUserFunc, coverURL CoverURLFunc, logger *slog.Logger) *PageHandler {
+	return &PageHandler{uc: uc, currentUser: currentUser, coverURL: coverURL, errors: &Handler{logger: logger}}
+}
+
+type pageEnrollmentJSON struct {
+	EnrolledAt time.Time `json:"enrolled_at"`
+	Progress   struct {
+		Completed int `json:"completed"`
+		Total     int `json:"total"`
+		Percent   int `json:"percent"`
+	} `json:"progress"`
+	CompletedLessonIDs []string `json:"completed_lesson_ids"`
 }
 
 type syllabusLessonJSON struct {
@@ -63,8 +75,8 @@ type courseDetailsJSON struct {
 	Author         userRefJSON          `json:"author"`
 	CoverURL       *string              `json:"cover_url"`
 	Modules        []syllabusModuleJSON `json:"modules"`
-	// Enrollment is filled for an enrolled student by DIP-38; it is null until then.
-	Enrollment *struct{} `json:"enrollment"`
+	// Enrollment is null unless the caller is enrolled in the course.
+	Enrollment *pageEnrollmentJSON `json:"enrollment"`
 }
 
 // GetCourse handles GET /courses/{course_id} (getCourse, FR-CAT-05). Lesson contents are
@@ -75,7 +87,11 @@ func (h *PageHandler) GetCourse(w http.ResponseWriter, r *http.Request) {
 		httpserver.WriteError(w, http.StatusNotFound, httpserver.CodeNotFound, "The requested resource was not found.")
 		return
 	}
-	page, err := h.uc.CoursePage(r.Context(), courseID)
+	var userID string
+	if h.currentUser != nil {
+		userID, _ = h.currentUser(r)
+	}
+	page, err := h.uc.CoursePage(r.Context(), courseID, userID)
 	if err != nil {
 		h.errors.writeError(w, r, err)
 		return
@@ -103,6 +119,12 @@ func (h *PageHandler) GetCourse(w http.ResponseWriter, r *http.Request) {
 			sm.Lessons = append(sm.Lessons, syllabusLessonJSON{ID: l.ID, Title: l.Title, Type: l.Type})
 		}
 		out.Modules = append(out.Modules, sm)
+	}
+	if e := page.Enrollment; e != nil {
+		out.Enrollment = &pageEnrollmentJSON{EnrolledAt: e.EnrolledAt.UTC(), CompletedLessonIDs: e.CompletedLessonIDs}
+		out.Enrollment.Progress.Completed = len(e.CompletedLessonIDs)
+		out.Enrollment.Progress.Total = e.Total
+		out.Enrollment.Progress.Percent = e.Percent
 	}
 	httpserver.WriteJSON(w, http.StatusOK, out)
 }

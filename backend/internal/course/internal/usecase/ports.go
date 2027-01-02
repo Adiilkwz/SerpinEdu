@@ -5,6 +5,7 @@ package usecase
 import (
 	"context"
 	"io"
+	"time"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/course/internal/domain"
 )
@@ -50,6 +51,8 @@ type Repository interface {
 	// PublishedPrice returns the price in cents of a published course that is not hidden,
 	// else ErrNotFound.
 	PublishedPrice(ctx context.Context, courseID string) (int, error)
+	// LessonIDs returns all lesson IDs of a course in their order.
+	LessonIDs(ctx context.Context, courseID string) ([]string, error)
 	// PendingReview returns a page of the moderation queue and the size of the queue.
 	PendingReview(ctx context.Context, offset, limit int) ([]domain.PendingCourse, int, error)
 }
@@ -85,6 +88,18 @@ type CoverRepository interface {
 // Users returns the names of users (module user).
 type Users interface {
 	NamesByID(ctx context.Context, ids []string) (map[string]string, error)
+}
+
+// Enrollments tells when a user enrolled in a course; ok is false if the user is not
+// enrolled. It is implemented by the enrollment module.
+type Enrollments interface {
+	EnrolledAt(ctx context.Context, userID, courseID string) (at time.Time, ok bool, err error)
+}
+
+// Progress returns which of the course lessons a student has completed, in their order,
+// and the progress in per cent (FR-LRN-07). It is implemented by the learning module.
+type Progress interface {
+	LessonProgress(ctx context.Context, studentID string, lessonIDs []string) (completed []string, percent int, err error)
 }
 
 // Students counts the students enrolled in a course. It is implemented by the enrollment

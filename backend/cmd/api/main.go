@@ -96,6 +96,10 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 	router.HandleFunc(http.MethodGet, "/courses", httpserver.Public(), catalogModule.ListCoursesHandler())
 
 	tx := database.NewTransactor(pool)
+	// Small readers of the enrollment and learning tables are created first: the course
+	// module needs them for the course page, while those modules need the course module.
+	students := enrollment.NewStudents(pool)
+	completions := learning.NewCompletions(pool)
 	courseModule := course.New(course.Deps{
 		Pool:        pool,
 		Tx:          tx,
@@ -104,22 +108,29 @@ func newRouter(cfg config.Config, pool *pgxpool.Pool, files *storage.Client, log
 		CurrentUser: httpserver.CurrentUserID,
 		Files:       files,
 		Users:       users,
-		Students:    enrollment.NewStudents(pool),
+		Students:    students,
+		Enrollments: students,
+		Progress:    completions,
 		CoverURL:    files.PublicURL,
 		Logger:      logger,
 	})
-	// The page is open to guests; an enrolled student will also get the progress (DIP-38).
+	// The page is open to guests; an enrolled user also gets their progress.
 	router.HandleFunc(http.MethodGet, "/courses/{course_id}", httpserver.OptionalUser(), courseModule.Pages.GetCourse)
 
 	enrollmentModule := enrollment.New(enrollment.Deps{
 		DB:          pool,
 		Courses:     courseModule,
+		Catalog:     catalogModule,
 		Users:       users,
+		Progress:    completions,
 		CurrentUser: httpserver.CurrentUserID,
+		CoverURL:    files.PublicURL,
 		Logger:      logger,
 	})
 	router.HandleFunc(http.MethodPost, "/courses/{course_id}/enrollment",
 		httpserver.Roles(user.RoleStudent, user.RoleAuthor), enrollmentModule.EnrollHandler())
+	router.HandleFunc(http.MethodGet, "/me/enrollments",
+		httpserver.Roles(user.RoleStudent, user.RoleAuthor), enrollmentModule.MyEnrollmentsHandler())
 
 	learningModule := learning.New(learning.Deps{
 		DB:          pool,

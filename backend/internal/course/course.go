@@ -36,8 +36,14 @@ type FileStorage = usecase.FileStorage
 // Users returns the names of users (module user).
 type Users = usecase.Users
 
-// Students counts the students of a course (module enrollment, DIP-38).
+// Students counts the students of a course (module enrollment).
 type Students = usecase.Students
+
+// Enrollments tells when a user enrolled in a course (module enrollment).
+type Enrollments = usecase.Enrollments
+
+// Progress returns the progress of a student in a course (module learning).
+type Progress = usecase.Progress
 
 // LessonContext is a lesson with its course and its neighbours (FR-LRN-03).
 type LessonContext = usecase.LessonContext
@@ -76,7 +82,9 @@ type Deps struct {
 	CurrentUser CurrentUserFunc
 	Files       FileStorage
 	Users       Users
-	Students    Students     // may be nil until the enrollment module exists
+	Students    Students     // may be nil
+	Enrollments Enrollments  // may be nil, with Progress: then the course page has no enrolment
+	Progress    Progress     // may be nil
 	CoverURL    CoverURLFunc // may be nil
 	Logger      *slog.Logger
 }
@@ -100,11 +108,12 @@ func New(d Deps) *Module {
 	uc := usecase.NewAuthoring(d.Tx, repo, d.Categories, d.Comments)
 	covers := usecase.NewCovers(d.Tx, repo, repo, d.Files, d.Logger)
 	review := usecase.NewReview(uc)
-	pages := usecase.NewPages(repo, d.Categories, d.Users, d.Students)
+	pages := usecase.NewPages(repo, usecase.PageDeps{Categories: d.Categories, Users: d.Users,
+		Students: d.Students, Enrollments: d.Enrollments, Progress: d.Progress})
 	return &Module{
 		Authoring: coursehttp.NewHandler(uc, covers, d.CurrentUser, d.CoverURL, d.Logger),
 		Review:    coursehttp.NewReviewHandler(review, d.CoverURL, d.Logger),
-		Pages:     coursehttp.NewPageHandler(pages, d.CoverURL, d.Logger),
+		Pages:     coursehttp.NewPageHandler(pages, d.CurrentUser, d.CoverURL, d.Logger),
 		review:    review,
 		pages:     pages,
 	}
@@ -135,4 +144,10 @@ func (m *Module) PublishedPrice(ctx context.Context, courseID string) (int, erro
 // ErrNotFound. The learning module uses it (FR-LRN-03, FR-LRN-07).
 func (m *Module) LessonContext(ctx context.Context, lessonID string) (LessonContext, error) {
 	return m.pages.LessonContext(ctx, lessonID)
+}
+
+// LessonIDs returns all lesson IDs of a course in their order; "My learning" uses them for
+// the progress (FR-LRN-07, FR-LRN-12).
+func (m *Module) LessonIDs(ctx context.Context, courseID string) ([]string, error) {
+	return m.pages.LessonIDs(ctx, courseID)
 }

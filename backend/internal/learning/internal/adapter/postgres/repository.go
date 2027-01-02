@@ -69,3 +69,29 @@ func (r *Repository) CountCompleted(ctx context.Context, studentID string, lesso
 	}
 	return n, nil
 }
+
+// CompletedOf returns which of the lessons the student has completed, in the order of
+// lessonIDs.
+func (r *Repository) CompletedOf(ctx context.Context, studentID string, lessonIDs []string) ([]string, error) {
+	rows, err := database.Conn(ctx, r.db).Query(ctx, `
+		SELECT lesson_id FROM lesson_completions WHERE student_id = $1 AND lesson_id = ANY($2::uuid[])`,
+		studentID, lessonIDs)
+	if err != nil {
+		return nil, fmt.Errorf("query completions: %w", err)
+	}
+	done, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("read completions: %w", err)
+	}
+	set := make(map[string]bool, len(done))
+	for _, id := range done {
+		set[id] = true
+	}
+	out := make([]string, 0, len(done))
+	for _, id := range lessonIDs {
+		if set[id] {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}

@@ -18,6 +18,29 @@ import (
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/platform/database"
 )
 
+// Completions gives the course progress of a student to other modules: the course page
+// (FR-CAT-05) and "My learning" (FR-LRN-12). It needs only the table of this module, so it
+// is created before the course module, which needs it.
+type Completions struct {
+	repo *postgres.Repository
+}
+
+// NewCompletions creates the progress reader.
+func NewCompletions(db database.DB) *Completions {
+	return &Completions{repo: postgres.New(db)}
+}
+
+// LessonProgress returns which of the course lessons the student has completed, in their
+// order, and the progress as a whole percentage rounded down (FR-LRN-07). lessonIDs are all
+// lessons of the course.
+func (c *Completions) LessonProgress(ctx context.Context, studentID string, lessonIDs []string) ([]string, int, error) {
+	done, err := c.repo.CompletedOf(ctx, studentID, lessonIDs)
+	if err != nil {
+		return nil, 0, err
+	}
+	return done, domain.Progress{Completed: len(done), Total: len(lessonIDs)}.Percent(), nil
+}
+
 // CurrentUserFunc returns the ID and the role of the user who sent a request.
 type CurrentUserFunc = learninghttp.CurrentUserFunc
 

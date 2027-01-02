@@ -6,7 +6,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/Adiilkwz/SerpinEdu/backend/internal/enrollment/internal/domain"
@@ -64,4 +66,47 @@ func (r *Repository) IsEnrolled(ctx context.Context, studentID, courseID string)
 		return false, fmt.Errorf("check enrollment: %w", err)
 	}
 	return enrolled, nil
+}
+
+// EnrolledAt returns when a student enrolled in a course; ok is false if they did not.
+func (r *Repository) EnrolledAt(ctx context.Context, studentID, courseID string) (time.Time, bool, error) {
+	var at time.Time
+	err := database.Conn(ctx, r.db).QueryRow(ctx,
+		`SELECT created_at FROM enrollments WHERE student_id = $1 AND course_id = $2`,
+		studentID, courseID).Scan(&at)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("look up enrollment: %w", err)
+	}
+	return at, true, nil
+}
+
+// ListByStudent returns a page of the enrolments of a student, the newest first, and the
+// number of all their enrolments.
+func (r *Repository) ListByStudent(ctx context.Context, studentID string, limit, offset int) ([]domain.Enrollment, int, error) {
+	conn := database.Conn(ctx, r.db)
+	var total int
+	if err := conn.QueryRow(ctx,
+		`SELECT count(*) FROM enrollments WHERE student_id = $1`, studentID).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("count enrollments: %w", err)
+	}
+	// id breaks ties, so the order of the pages is stable.
+	rows, err := conn.Query(ctx, `
+		SELECT course_id, created_at FROM enrollments WHERE student_id = $1
+		ORDER BY created_at DESC, id DESC
+		LIMIT $2 OFFSET $3`, studentID, limit, offset)
+	if err != nil {
+		return nil, 0, fmt.Errorf("query enrollments: %w", err)
+	}
+	items, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Enrollment, error) {
+		e := domain.Enrollment{StudentID: studentID}
+		err := row.Scan(&e.CourseID, &e.EnrolledAt)
+		return e, err
+	})
+	if err != nil {
+		return nil, 0, fmt.Errorf("read enrollments: %w", err)
+	}
+	return items, total, nil
 }
