@@ -54,7 +54,15 @@
   },
   "LogInPage": {
     "title": "Вход",
-    "text": "Здесь появится форма входа."
+    "heading": "Войдите в аккаунт",
+    "submit": "Войти"
+  },
+  "AccountFields": {
+    "name": "Имя",
+    "email": "Email",
+    "password": "Пароль",
+    "interfaceLanguage": "Язык интерфейса",
+    "timeZone": "Часовой пояс"
   },
   "LessonPage": {
     "title": "Урок",

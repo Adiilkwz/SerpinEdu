@@ -54,7 +54,15 @@
   },
   "LogInPage": {
     "title": "Log in",
-    "text": "The login form will appear here."
+    "heading": "Log in to your account",
+    "submit": "Log in"
+  },
+  "AccountFields": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "interfaceLanguage": "Interface language",
+    "timeZone": "Time zone"
   },
   "LessonPage": {
     "title": "Lesson",
