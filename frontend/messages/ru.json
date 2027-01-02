@@ -70,7 +70,16 @@
   },
   "CoursePage": {
     "title": "Курс",
-    "text": "На странице курса будут описание, программа, автор, уровень, язык, цена, рейтинг и отзывы."
+    "path": "Путь к странице",
+    "catalog": "Каталог",
+    "students": "{count, plural, one {# студент} few {# студента} other {# студентов}}",
+    "targetAudience": "Для кого: {audience}",
+    "author": "Автор: {name}",
+    "syllabus": "Программа",
+    "module": "Модуль {number}. {title}",
+    "modules": "{count, plural, one {# модуль} few {# модуля} other {# модулей}}",
+    "lessons": "{count, plural, one {# урок} few {# урока} other {# уроков}}",
+    "tests": "{count, plural, one {# тест} few {# теста} other {# тестов}}"
   },
   "SignUpPage": {
     "title": "Регистрация",

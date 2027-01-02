@@ -70,7 +70,16 @@
   },
   "CoursePage": {
     "title": "Course",
-    "text": "The course page will show the description, syllabus, author, level, language, price, rating and reviews."
+    "path": "Path to this page",
+    "catalog": "Catalog",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "targetAudience": "Target audience: {audience}",
+    "author": "Author: {name}",
+    "syllabus": "Syllabus",
+    "module": "Module {number}. {title}",
+    "modules": "{count, plural, one {# module} other {# modules}}",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "tests": "{count, plural, one {# test} other {# tests}}"
   },
   "SignUpPage": {
     "title": "Sign up",
