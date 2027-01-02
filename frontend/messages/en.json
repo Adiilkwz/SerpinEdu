@@ -29,7 +29,9 @@
   "HomePage": {
     "title": "Learn new skills and keep your momentum every day",
     "subtitle": "Courses from independent authors. Earn XP, level up, keep your daily streak and climb the weekly leaderboard.",
-    "collections": "New, popular and top-rated courses will appear here."
+    "newCourses": "New courses",
+    "seeAll": "See all",
+    "noCourses": "There are no published courses yet."
   },
   "Search": {
     "label": "Search courses",
@@ -39,14 +41,54 @@
   "Placeholder": {
     "badge": "In development"
   },
+  "Course": {
+    "free": "Free",
+    "noRatings": "No ratings yet",
+    "rating": "Rating {average} out of 5, {count, plural, one {# rating} other {# ratings}}",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "languages": {
+      "en": "English",
+      "ru": "Russian"
+    }
+  },
+  "Pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "current": "Page {page} of {pages}"
+  },
   "CatalogPage": {
     "title": "Catalog",
-    "text": "Published courses with search and filters will appear here.",
-    "searchFor": "Search: “{query}”"
+    "heading": "Course catalog",
+    "subtitle": "Search published courses.",
+    "total": "{count, plural, =0 {There are no published courses yet.} one {# course} other {# courses}}",
+    "found": "{count, plural, =0 {Nothing was found for “{query}”. Try other words.} one {# course found for “{query}”} other {# courses found for “{query}”}}"
   },
   "CoursePage": {
     "title": "Course",
-    "text": "The course page will show the description, syllabus, author, level, language, price, rating and reviews."
+    "path": "Path to this page",
+    "catalog": "Catalog",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "targetAudience": "Target audience: {audience}",
+    "author": "Author: {name}",
+    "syllabus": "Syllabus",
+    "module": "Module {number}. {title}",
+    "modules": "{count, plural, one {# module} other {# modules}}",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "tests": "{count, plural, one {# test} other {# tests}}"
+  },
+  "EnrollPanel": {
+    "enroll": "Enrol for free",
+    "enrolled": "You are enrolled in this course.",
+    "progress": "Completed {completed} of {total} lessons ({percent}%)",
+    "progressLabel": "Course progress",
+    "paymentLater": "Payment is not available yet.",
+    "administrator": "Administrators cannot enrol in courses.",
+    "confirmEmail": "Confirm your email"
   },
   "SignUpPage": {
     "title": "Sign up",
@@ -105,6 +147,9 @@
     "invalid_or_expired_token": "This confirmation link has expired or has already been used.",
     "too_many_requests": "Too many requests. Wait a minute and try again.",
     "unauthorized": "Your session has ended. Log in again.",
+    "email_not_confirmed": "Confirm your email to enrol in courses.",
+    "forbidden": "You do not have access to this action.",
+    "not_found": "This page or course no longer exists.",
     "unknown": "Something went wrong. Try again later.",
     "fields": {
       "invalid": "Check this field.",

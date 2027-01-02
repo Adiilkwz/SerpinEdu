@@ -1,25 +1,45 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
-import { PagePlaceholder } from "@/components/PagePlaceholder/PagePlaceholder";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { getCategoryNames, getCourse } from "@/api/catalog";
+import { Alert } from "@/components/Alert/Alert";
 import { toLocale } from "@/i18n/locale";
+import { CourseView } from "./CourseView";
 
 type Props = {
   params: Promise<{ locale: string; courseId: string }>;
 };
 
+// The title and the page need the same course, so it is requested once.
+const loadCourse = cache(getCourse);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const locale = toLocale((await params).locale);
-  const t = await getTranslations({ locale, namespace: "CoursePage" });
-  return { title: t("title") };
+  const { locale, courseId } = await params;
+  const t = await getTranslations({ locale: toLocale(locale), namespace: "CoursePage" });
+  const { data } = await loadCourse(courseId);
+  return { title: data?.title ?? t("title") };
 }
 
-// Course page (prototype, screen 1.3; FR-CAT-05). The data comes from GET /courses/{course_id} later.
-export default function CoursePage({ params }: Props) {
-  const locale = toLocale(use(params).locale);
+// Course page (prototype, screen 1.3; FR-CAT-05).
+export default async function CoursePage({ params }: Props) {
+  const { courseId, locale: localeParam } = await params;
+  const locale = toLocale(localeParam);
   setRequestLocale(locale);
-  const t = useTranslations("CoursePage");
 
-  return <PagePlaceholder title={t("title")} text={t("text")} />;
+  const [course, categories] = await Promise.all([loadCourse(courseId), getCategoryNames(locale)]);
+  if (course.error) {
+    if (course.error.code === "not_found") {
+      notFound();
+    }
+    const t = await getTranslations("Errors");
+    return (
+      <div className="container">
+        <Alert kind="error">{t(course.error.code === "network_error" ? "network_error" : "unknown")}</Alert>
+      </div>
+    );
+  }
+  return (
+    <CourseView course={course.data} category={categories[course.data.category] ?? course.data.category} />
+  );
 }
