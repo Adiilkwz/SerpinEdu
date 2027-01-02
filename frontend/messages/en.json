@@ -65,5 +65,35 @@
     "title": "Page not found",
     "text": "This page does not exist or has been moved.",
     "homeLink": "Go to the home page"
+  },
+  "Errors": {
+    "network_error": "Could not connect to the server. Check your connection and try again.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_already_registered": "An account with this email already exists. Log in or use another email.",
+    "invalid_or_expired_token": "This confirmation link has expired or has already been used.",
+    "too_many_requests": "Too many requests. Wait a minute and try again.",
+    "unauthorized": "Your session has ended. Log in again.",
+    "unknown": "Something went wrong. Try again later.",
+    "fields": {
+      "invalid": "Check this field.",
+      "name": {
+        "required": "Enter your name.",
+        "too_long": "Use at most 100 characters.",
+        "invalid_format": "The name contains characters that cannot be used."
+      },
+      "email": {
+        "required": "Enter your email.",
+        "too_long": "The email is too long.",
+        "invalid_format": "Enter a valid email, for example name@example.com."
+      },
+      "password": {
+        "required": "Enter your password.",
+        "too_short": "Use at least 8 characters.",
+        "too_long": "Use at most 128 characters."
+      },
+      "time_zone": {
+        "invalid_value": "This time zone is not supported. Choose another one."
+      }
+    }
   }
 }

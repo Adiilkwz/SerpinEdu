@@ -23,7 +23,9 @@
   /* Status */
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
+  --color-on-success-soft: #14532d;
   --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
 
   /* Text */
   --color-text: #111827;
