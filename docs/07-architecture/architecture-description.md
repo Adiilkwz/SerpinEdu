@@ -325,7 +325,7 @@ A route without a declared access does not compile, and an empty declaration sto
 |---|---|---|---|
 | Argon2id | It uses a lot of memory, which makes guessing on graphics cards expensive, and it accepts passwords of any length allowed by the API (up to 128 characters) | bcrypt: also allowed by NFR-SEC-01, but it accepts at most 72 bytes, which is 36 Cyrillic letters | Every login attempt needs 19 MiB of memory; the number of attempts is not limited yet (NFR-SEC-05) |
 | The refresh token is a random value of 256 bits; the database stores its SHA-256 hash | Someone who reads the database cannot use the stored hashes to log in. A random value cannot be guessed, so a slow password hash is not needed | A JWT as the refresh token: it could not be revoked without a table anyway | One database query per refresh |
-| The token is checked and revoked in one SQL statement | Of several parallel requests with the same token exactly one succeeds | Reading the token and updating it in two steps: two requests could both succeed | Browser tabs that refresh at the same moment have to coordinate in the web application (DIP-40) |
+| The token is checked and revoked in one SQL statement | Of several parallel requests with the same token exactly one succeeds | Reading the token and updating it in two steps: two requests could both succeed | Browser tabs that refresh at the same moment have to take turns (section 9.4) |
 | A login with an unknown email also checks a password hash | The answer and its time are the same as for a wrong password, so the login does not reveal which emails are registered (FR-ACC-03) | Answering at once: simpler, but the time reveals registered emails | Every such request costs as much as a real login |
 
 ### 9.3 Registration and confirmation email
@@ -339,6 +339,17 @@ A registration creates the account and a job in one transaction; the worker send
 | A failed job is tried 5 times, after 30 seconds, 1, 2 and 4 minutes | A short failure of the mail server does not lose the email | Trying without a limit: a job with a permanent error would run forever | After the fifth failure the job stays in the table as `failed`, and the user has to request a new email |
 | Several workers can run side by side (`FOR UPDATE SKIP LOCKED`); a job that has been running for 10 minutes is taken again | A crash of the worker does not lose the job | One worker without locks: simpler, but the number of workers could not grow | A job can run twice if the worker stops before it saves the result, so in rare cases the email is sent twice |
 | The email is sent without a login and without TLS | Mailpit in the local environment needs neither | A mail service with a login: it needs an account and secrets | Both have to be added before the system is deployed with a real mail service |
+
+### 9.4 Session in the web application
+
+The web application keeps the access token and the current user in memory ([ADR-0009](adr/0009-refresh-token-in-httponly-cookie.md)). After a page load it calls `POST /auth/refresh` and then `GET /me`. When the API answers 401 because the access token has expired, the application renews the token and repeats the request once.
+
+| Decision | Reason | Alternatives | Limitation |
+|---|---|---|---|
+| The tabs of a browser use the refresh token one at a time (Web Locks API) | All tabs share one cookie, and a refresh token works once. Without turns, two tabs loaded at the same moment would send the same token, and one of them would be logged out | Accepting the old token for a few seconds after a refresh: no lock in the browser, but a stolen token would work longer | The lock needs HTTPS or `localhost`. If the connection breaks after the API has replaced the token, the user has to log in again |
+| A login, a logout and an email confirmation are announced to the other tabs (BroadcastChannel) | After a logout no tab shows the pages of the user, and the sign-up page goes on when the link is opened in another tab | Asking the API again and again: more requests and a delay | Another browser or device learns about the change at its next page load |
+| The sign-up page logs the user in right after the registration | The user can browse at once and request a new confirmation email, which needs a login | Logging in by hand after the registration: one more step | If this login fails, the user continues on the login page |
+| The page to return to after the login is accepted only if it is a path of the same site | A link to the login page cannot lead the user to another site (open redirect) | Always opening one page: the user loses the course page they came from | — |
 
 ## 10. Architecture decisions
  
