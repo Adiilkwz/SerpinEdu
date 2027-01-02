@@ -29,7 +29,9 @@
   "HomePage": {
     "title": "Learn new skills and keep your momentum every day",
     "subtitle": "Courses from independent authors. Earn XP, level up, keep your daily streak and climb the weekly leaderboard.",
-    "collections": "New, popular and top-rated courses will appear here."
+    "newCourses": "New courses",
+    "seeAll": "See all",
+    "noCourses": "There are no published courses yet."
   },
   "Search": {
     "label": "Search courses",
